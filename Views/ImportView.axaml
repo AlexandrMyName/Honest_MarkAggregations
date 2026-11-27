@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IKAMark.Utils.Aggregations.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1080" d:DesignHeight="720"
+             x:Class="IKAMark.Utils.Aggregations.Views.ImportView"
+             x:DataType="vm:ImportViewModel">
+
+    <Border Background="White" Margin="20" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Grid RowDefinitions="Auto, *, Auto">
+
+            <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16">
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Button Grid.Column="0" Content="← Назад" Command="{Binding GoToMenuCommand}" Classes="secondary"
+                            VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="Загрузка файлов агрегаций" FontSize="18" FontWeight="SemiBold" Foreground="#1E293B"/>
+                        <TextBlock Text="Выберите один или несколько .txt файлов. Имя файла будет использовано как код агрегации." FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Button Content="📂 Выбрать файлы" Command="{Binding SelectFilesCommand}" Classes="primary"/>
+                        <Button Content="🗄 Загрузить из БД" Command="{Binding LoadFromDatabaseCommand}" Classes="primary"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" Padding="24,16">
+                <StackPanel Spacing="16" MaxWidth="700" HorizontalAlignment="Left">
+                    <TextBlock Text="Сводка по типам агрегаций" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+
+                    <ItemsControl ItemsSource="{Binding TypeStats}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TypeStatItem">
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                        Padding="20,12" Margin="0,0,0,8">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Text="{Binding TypeName}" FontSize="15" FontWeight="SemiBold"
+                                                   Foreground="#1E293B" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Count, StringFormat='{}{0} шт.'}"
+                                                   FontSize="15" Foreground="#475569" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" Background="#1E293B" Padding="12">
+                <ScrollViewer Height="100" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Logs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding}" Foreground="#94A3B8" FontFamily="Consolas, monospace" FontSize="12" Margin="0,2"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+        </Grid>
+    </Border>
+</UserControl>

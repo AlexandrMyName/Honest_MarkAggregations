@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="IKAMark.Utils.Aggregations.csproj" />
+  <Project Path="rabbit.lib/rabbit.lib.csproj" />
+</Solution>

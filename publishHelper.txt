@@ -1,0 +1,44 @@
+﻿dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o C:\Publish\Aggregations
+
+
+--self-contained true — в папку уложится .NET-рантайм, приложение запустится на любом компе без установленного .NET. Для операторов это критично: ничего ставить не придётся. Папка получится ~150 МБ — нормально.
+ 
+Проверь результат: зайди в C:\Publish\Aggregations и запусти IKAMark.Utils.Aggregations.exe двойным кликом. Всё должно работать, включая базу и иконку.
+
+
+
+Для InnoSetup
+
+
+[Setup]
+AppName=IKAMark Aggregations
+AppVersion=1.0.0
+AppPublisher=IKAMark
+DefaultDirName={autopf}\IKAMark Aggregations
+DefaultGroupName=IKAMark Aggregations
+OutputDir=C:\Publish\Installer
+OutputBaseFilename=IKAMarkAggregations_Setup
+Compression=lzma2
+SolidCompression=yes
+; Устанавливаем для всех пользователей одного компа
+PrivilegesRequired=admin
+
+[Languages]
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+
+[Files]
+; Копируем всю папку публикации в Program Files
+Source: "C:\...\PublishAggregations*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs
+
+[Icons]
+; Ярлыки: рабочий стол + меню Пуск
+Name: "{autodesktop}\IKAMark Aggregations"; Filename: "{app}\IKAMark.Utils.Aggregations.exe"
+Name: "{group}\IKAMark Aggregations"; Filename: "{app}\IKAMark.Utils.Aggregations.exe"
+
+[Run]
+; Предложить запустить сразу после установки
+Filename: "{app}\IKAMark.Utils.Aggregations.exe"; Description: "Запустить IKAMark Aggregations"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+; Подчистить за собой (логи и прочее, если появятся рядом с exe)
+Type: filesandordirs; Name: "{app}\logs"

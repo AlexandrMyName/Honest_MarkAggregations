@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IKAMark.Utils.Aggregations.ViewModels"
+             xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1080" d:DesignHeight="720"
+             x:Class="IKAMark.Utils.Aggregations.Views.ExportView"
+             x:DataType="vm:ExportViewModel">
+
+    <Border Background="White" Margin="20" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Grid RowDefinitions="Auto, *, Auto">
+
+            <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16">
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Button Grid.Column="0" Content="← Назад" Command="{Binding GoToMenuCommand}" Classes="secondary"
+                            VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="Выгрузка в Excel" FontSize="18" FontWeight="SemiBold" Foreground="#1E293B"/>
+                        <TextBlock Text="Настройте фильтры для экспорта данных" FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" Padding="16">
+                <StackPanel Spacing="16">
+
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" Padding="16">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Фильтры" FontWeight="SemiBold" FontSize="14" Foreground="#334155"/>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="PartyId:" FontSize="13" Foreground="#475569"/>
+                                <TextBox Text="{Binding FilterPartyId}" Watermark="Введите PartyId" Classes="prop"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Тип агрегации:" FontSize="13" Foreground="#475569"/>
+                                <ComboBox ItemsSource="{Binding AggregationTypeOptions}"
+                                          SelectedItem="{Binding SelectedTypeOption}"
+                                          DisplayMemberBinding="{Binding DisplayName}"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Мин. кол-во кодов:" FontSize="13" Foreground="#475569"/>
+                                <NumericUpDown Value="{Binding FilterMinCount}" Minimum="0" Watermark="Не важно" Classes="prop"/>
+                            </StackPanel>
+
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Формат выгрузки:" FontSize="13" Foreground="#475569"/>
+                                <ComboBox ItemsSource="{Binding ExportFormatOptions}"
+                                          SelectedItem="{Binding SelectedExportFormat}"
+                                          MinWidth="280"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Предпросмотр данных" FontWeight="SemiBold" FontSize="14" Foreground="#334155"/>
+                    <Grid Height="300">
+                        <dg:DataGrid IsVisible="{Binding !HasNoResults}"
+                                     ItemsSource="{Binding FilteredAggregations}"
+                                     GridLinesVisibility="Horizontal" RowBackground="White"
+                                     HeadersVisibility="Column" IsReadOnly="True">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="*"/>
+                                <dg:DataGridTextColumn Header="Внутренние коды" Binding="{Binding InternalCodesCount}" Width="*"/>
+                                <dg:DataGridTextColumn Header="PartyId" Binding="{Binding PartyId}" Width="*"/>
+                                <dg:DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="*"/>
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+
+                        <Border IsVisible="{Binding HasNoResults}"
+                                Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" Padding="32,20">
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                <TextBlock Text="Агрегации не найдены" FontSize="16" FontWeight="SemiBold"
+                                           Foreground="#475569" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Попробуйте изменить фильтры" FontSize="13"
+                                           Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16">
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Text="{Binding FilteredAggregations.Count, StringFormat='Всего записей в памяти: {0}'}"
+                               VerticalAlignment="Center" Foreground="#64748B"/>
+
+                    <Button Grid.Column="1" Content="💾 Выгрузить в Excel" Command="{Binding ExportToExcelCommand}"
+                            Classes="primary"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

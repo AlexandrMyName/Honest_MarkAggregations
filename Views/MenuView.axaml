@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IKAMark.Utils.Aggregations.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1080" d:DesignHeight="720"
+             x:Class="IKAMark.Utils.Aggregations.Views.MenuView"
+             x:DataType="vm:MenuViewModel">
+
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="30">
+        <TextBlock Text="Управление агрегациями" FontSize="32" FontWeight="Bold"
+                   Foreground="#1E293B" HorizontalAlignment="Center"/>
+        <TextBlock Text="Выберите действие для продолжения" FontSize="16" Foreground="#64748B"
+                   HorizontalAlignment="Center" Margin="0,-20,0,0"/>
+
+        <ItemsControl ItemsSource="{Binding Items}" HorizontalAlignment="Center">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="40"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MenuItemViewModel">
+                    <Button Command="{Binding OpenCommand}" Width="280" Height="160"
+                            Background="White" BorderBrush="#E2E8F0" BorderThickness="2">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                            <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="SemiBold"
+                                       Foreground="#0F172A" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding Description}" FontSize="14"
+                                       Foreground="#64748B" HorizontalAlignment="Center"
+                                       TextWrapping="Wrap" TextAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>
