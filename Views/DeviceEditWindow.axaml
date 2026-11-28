@@ -1,0 +1,82 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="420"
+        x:Class="IKAMark.Utils.Aggregations.Views.DeviceEditWindow"
+        Title="Устройство"
+        Width="420" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, Auto, Auto">
+
+        <!-- Тёмная шапка -->
+        <Border Grid.Row="0" Background="#1E293B" Padding="20,14">
+            <TextBlock x:Name="TitleText" Text="Новое устройство" FontSize="16" FontWeight="SemiBold" Foreground="White"/>
+        </Border>
+
+        <!-- Поля -->
+        <StackPanel Grid.Row="1" Margin="20,18" Spacing="14">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Название" FontSize="12" Foreground="#64748B"/>
+                <TextBox x:Name="NameBox" Watermark="Например: Сканер на столе №1"
+                         Height="36" CornerRadius="6"/>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Тип устройства" FontSize="12" Foreground="#64748B"/>
+                <ComboBox x:Name="KindBox" SelectedIndex="0" HorizontalAlignment="Stretch" Height="36" CornerRadius="6">
+                    <ComboBoxItem Content="Сканер"/>
+                    <ComboBoxItem Content="Принтер"/>
+                    <ComboBoxItem Content="Камера"/>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Способ подключения" FontSize="12" Foreground="#64748B"/>
+                <ComboBox x:Name="ConnectionBox" SelectionChanged="OnConnectionChanged"
+                          HorizontalAlignment="Stretch" Height="36" CornerRadius="6">
+                    <ComboBoxItem Content="USB (SNAPI / Zebra CoreScanner)"/>
+                    <ComboBoxItem Content="COM-порт"/>
+                </ComboBox>
+            </StackPanel>
+
+            <CheckBox x:Name="AutoConnectBox" Content="Подключать автоматически при запуске"
+                      IsChecked="True" Margin="0,4,0,0"/>
+
+            <StackPanel x:Name="ComPanel" IsVisible="False" Spacing="8" Margin="0,4,0,0">
+                <Grid ColumnDefinitions="*, Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="COM-порт" FontSize="12" Foreground="#64748B"/>
+                        <ComboBox x:Name="PortBox" HorizontalAlignment="Stretch" Height="36" CornerRadius="6"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="⟳" Height="36" Width="36" CornerRadius="6"
+                            VerticalAlignment="Bottom" Margin="8,0,0,0"
+                            Click="OnRefreshPorts"/>
+                </Grid>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Скорость порта" FontSize="12" Foreground="#64748B"/>
+                    <TextBox x:Name="BaudBox" Text="9600" Height="36" CornerRadius="6"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Кнопки: растянуты, с явным оформлением -->
+        <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="20,14">
+            <Grid ColumnDefinitions="*,*">
+                <Button Click="OnSave" Content="Сохранить"
+                        Height="38" CornerRadius="6"
+                        Background="#4F46E5" Foreground="White"
+                        HorizontalAlignment="Stretch"/>
+                <Button Grid.Column="1" Click="OnCancel" Content="Отмена"
+                        Height="38" CornerRadius="6" Margin="10,0,0,0"
+                        Background="#FFFFFF" Foreground="#1E293B" BorderBrush="#CBD5E1"
+                        HorizontalAlignment="Stretch"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

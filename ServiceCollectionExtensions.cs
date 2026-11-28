@@ -1,11 +1,13 @@
 ﻿using IKAMark.Utils.Aggregations.Data;
 using IKAMark.Utils.Aggregations.Data.Repositories;
+using IKAMark.Utils.Aggregations.Models;
 using IKAMark.Utils.Aggregations.Services;
 using IKAMark.Utils.Aggregations.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using rabbit_lib.Core;
+using Refit;
 using System;
 
 namespace IKAMark.Utils.Aggregations;
@@ -13,23 +15,37 @@ namespace IKAMark.Utils.Aggregations;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Инфраструктура приложения: конфигурация, БД, брокер, сервисы UI и навигация.
+    /// Инфраструктура приложения: конфигурация, БД, брокер, репозитории, сервисы.
     /// Экраны сюда не входят — они в AddScreens().
+    ///
+    /// Порядок секций:
+    ///   1. Конфигурация и настройки подключений
+    ///   2. БД (фабрики контекстов)
+    ///   3. Репозитории
+    ///   4. Брокер (Rabbit)
+    ///   5. Сервисы данных и ошибок
+    ///   6. Инфраструктура UI (логи, диалоги, устройства)
+    ///   7. Бизнес-логика (экспорт, партии, агрегация, HonestSign)
+    ///   8. Навигация и корневые вьюмодели
     /// </summary>
     public static IServiceCollection AddServices(this IServiceCollection services)
     {
-        // Конфигурация
-        services.AddSingleton<IAppConfiguration, AppConfiguration>();
+        // 1. Конфигурация  
         services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
             .Build());
 
-        // БД: рабочая база агрегаций и отдельная база Users
+        services.AddSingleton<IAppConfiguration, AppConfiguration>();
+        services.AddSingleton<IConnectionSettingsProvider, ConnectionSettingsProvider>();
+
+        // 2. БД: фабрики читают строку из провайдера на каждый контекст,
+        // поэтому изменения с экрана настроек применяются без перезапуска ──
         services.AddDbContextFactory<AppDbContext>((sp, options) =>
         {
             var configuration = sp.GetRequiredService<IConfiguration>();
-            options.UseNpgsql(configuration.GetConnectionString("MainDb"));
+            var connections = sp.GetRequiredService<IConnectionSettingsProvider>();
+            options.UseNpgsql(connections.BuildMainDbConnectionString(configuration));
         });
 
         services.AddDbContextFactory<UsersDbContext>((sp, options) =>
@@ -38,29 +54,54 @@ public static class ServiceCollectionExtensions
             options.UseNpgsql(configuration.GetConnectionString("UsersDb"));
         });
 
-        // Репозитории
+        // 3. Репозитории  
         services.AddSingleton<IAggregationRepository, AggregationRepository>();
         services.AddSingleton<IUserRepository, UserRepository>();
+        services.AddSingleton<IPartyRepository, PartyRepository>();
 
-        // Авторизация
-        services.AddSingleton<IAuthService, AuthService>();
-        services.AddTransient<AuthViewModel>();
-
-        // Rabbit
+        // 4. Брокер  
         services.AddSingleton<RabbitBackService>(sp =>
         {
             var rabbit = sp.GetRequiredService<IAppConfiguration>().Rabbit;
             return new RabbitBackService(rabbit.Host, rabbit.Port);
         });
 
-        // Инфраструктура UI
+        // 5. Сервисы данных и ошибок  
+        services.AddSingleton<IDbErrorService, DbErrorService>();
+
+        // 6. Инфраструктура UI  
         services.AddSingleton<ILogService, LogService>();
         services.AddSingleton<IDialogService, DialogService>();
 
-        // Бизнес-логика
-        services.AddSingleton<IExcelExportService, ExcelExportService>();
+        // 6.1 Устройства: сканеры (позже принтеры и камеры)  
+        services.AddSingleton<IDeviceService, DeviceService>();
+        services.AddSingleton<IDeviceEditor, DeviceEditor>();
 
-        // Навигация
+        // 7. Бизнес-логика
+        services.AddSingleton<IExcelExportService, ExcelExportService>();
+        services.AddSingleton<IPartyService, PartyService>();
+
+        // 7.1 Агрегация: код короба (заглушка вместо сервера), принтер (заглушка), сервис агрегации  
+        services.AddSingleton<IBoxCodeProvider, BoxCodeProviderStub>();
+        services.AddSingleton<IPrinterService, PrinterStubService>();
+        services.AddSingleton<IAggregationService, AggregationService>();
+
+        services.AddRefitClient<IHonestSignApi>(new RefitSettings
+        {
+            ContentSerializer = new SystemTextJsonContentSerializer(),
+        })
+        .ConfigureHttpClient((sp, c) =>
+        {
+            var configuration = sp.GetRequiredService<IConfiguration>();
+            var connections = sp.GetRequiredService<IConnectionSettingsProvider>();
+
+            c.BaseAddress = new Uri(connections.BuildHonestSignBaseUrl(configuration));
+            c.Timeout = TimeSpan.FromSeconds(180);
+        });
+
+        services.AddSingleton<IHonestSignClient, HonestSignClient>();
+
+        // 8. Навигация и корневые вьюмодели  
         services.AddSingleton<ScreenRegistry>();
         services.AddSingleton<IScreenRegistry>(sp => sp.GetRequiredService<ScreenRegistry>());
         services.AddSingleton<INavigationService, NavigationService>();
@@ -69,20 +110,34 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<MenuViewModel>();
         services.AddSingleton<MainViewModel>();
 
+        // Авторизация
+        services.AddSingleton<IAuthService, AuthService>();
+        services.AddTransient<AuthViewModel>();
+
         return services;
     }
 
     /// <summary>
     /// ЕДИНСТВЕННОЕ место, где перечисляются экраны приложения.
-    /// Новый экран = две строки здесь + пара файлов ViewModel/View.
+    /// Новый экран = две строки здесь + пара файлов ViewModel/View:
+    ///   1) ScreenDescriptor в списке ниже;
+    ///   2) AddSingleton самого вьюмодели.
     /// </summary>
     public static IServiceCollection AddScreens(this IServiceCollection services)
     {
+        // Дескрипторы для меню
         services.AddSingleton(sp => new ScreenDescriptor("📥 ЗАГРУЗКА", "Импорт из .txt файлов", typeof(ImportViewModel)));
         services.AddSingleton(sp => new ScreenDescriptor("📤 ВЫГРУЗКА", "Экспорт в Excel с фильтром", typeof(ExportViewModel)));
+        services.AddSingleton(sp => new ScreenDescriptor("⚙ НАСТРОЙКИ", "Подключения к сервисам и БД", typeof(SettingsViewModel)));
+        services.AddSingleton(sp => new ScreenDescriptor("📟 УСТРОЙСТВА", "Сканеры, принтеры, камеры", typeof(DevicesViewModel)));
+        services.AddSingleton(sp => new ScreenDescriptor("🏭 СОЗДАНИЕ АГРЕГАЦИЙ", "Партии, сканирование, печать кода", typeof(AggregationViewModel)));
 
+        // Вьюмодели экранов
         services.AddSingleton<ImportViewModel>();
         services.AddSingleton<ExportViewModel>();
+        services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<DevicesViewModel>();
+        services.AddSingleton<AggregationViewModel>();
 
         return services;
     }

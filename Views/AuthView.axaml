@@ -15,14 +15,24 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="#FFFFFF"/>
         </Style>
+
         <Style Selector="Button.primary">
-            <Setter Property="Background" Value="#4F46E5"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#E0E7FF"/>
+            <Setter Property="Foreground" Value="#312E81"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Height" Value="46"/>
             <Setter Property="CornerRadius" Value="0"/>
         </Style>
+
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#D2DAF7"/>
+        </Style>
+
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#C4CDF5"/>
+        </Style>
+
         <Style Selector="TextBlock.error">
             <Setter Property="Foreground" Value="#DC2626"/>
             <Setter Property="FontSize" Value="13"/>

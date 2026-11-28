@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks; 
 using System.Threading;
 using System.Linq;
+using IKAMark.Utils.Aggregations.Models.Aggregations;
 
 
 namespace IKAMark.Utils.Aggregations.Data.Repositories;

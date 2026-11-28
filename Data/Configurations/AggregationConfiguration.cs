@@ -1,4 +1,4 @@
-﻿using IKAMark.Utils.Aggregations.Models;
+﻿using IKAMark.Utils.Aggregations.Models.Aggregations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

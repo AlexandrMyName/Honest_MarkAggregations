@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using ClosedXML.Excel;
-using IKAMark.Utils.Aggregations.Models;
+using IKAMark.Utils.Aggregations.Models.Aggregations;
 
 namespace IKAMark.Utils.Aggregations.Services;
 

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Threading;
 using System.Linq;
 using System;
+using IKAMark.Utils.Aggregations.Models.Aggregations;
 
 
 namespace IKAMark.Utils.Aggregations.Data;
@@ -15,7 +16,10 @@ namespace IKAMark.Utils.Aggregations.Data;
 /// </summary>
 public sealed class AppDbContext : DbContext
 {
-    public DbSet<Aggregation> Aggregations => Set<Aggregation>(); 
+
+    public DbSet<Aggregation> Aggregations => Set<Aggregation>();
+    public DbSet<Party> Parties => Set<Party>();
+     
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -43,11 +47,13 @@ public sealed class AppDbContext : DbContext
     /// </summary>
     private void Normalize()
     {
-        foreach (var entry in ChangeTracker.Entries<Aggregation>()
-                     .Where(e => e.State is EntityState.Added or EntityState.Modified)){
-            entry.Entity.InternalCodesCount = entry.Entity.InternalCodes?.Count ?? 0;
-            entry.Entity.DateTimeCreate = DateTime.SpecifyKind(
-                entry.Entity.DateTimeCreate, DateTimeKind.Unspecified);
+        foreach (var entry in ChangeTracker.Entries<Party>()
+                   .Where(e => e.State is EntityState.Added or EntityState.Modified))
+        {
+            entry.Entity.DateCreate = DateTime.SpecifyKind(
+                entry.Entity.DateCreate, DateTimeKind.Utc);
+            entry.Entity.DateProduction = DateTime.SpecifyKind(
+                entry.Entity.DateProduction, DateTimeKind.Utc);
         }
     }
 }

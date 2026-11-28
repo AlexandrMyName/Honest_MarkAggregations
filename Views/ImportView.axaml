@@ -9,56 +9,187 @@
              x:DataType="vm:ImportViewModel">
 
     <Border Background="White" Margin="20" BorderBrush="#E2E8F0" BorderThickness="1">
-        <Grid RowDefinitions="Auto, *, Auto">
+        <Grid RowDefinitions="Auto, *, Auto, 240">
 
+            <!-- Шапка -->
             <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16">
                 <Grid ColumnDefinitions="Auto, *, Auto">
                     <Button Grid.Column="0" Content="← Назад" Command="{Binding GoToMenuCommand}" Classes="secondary"
                             VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
                         <TextBlock Text="Загрузка файлов агрегаций" FontSize="18" FontWeight="SemiBold" Foreground="#1E293B"/>
-                        <TextBlock Text="Выберите один или несколько .txt файлов. Имя файла будет использовано как код агрегации." FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+                        <TextBlock Text="Выбранные файлы загружаются в новую партию. Имя файла — код агрегации." FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                         <Button Content="📂 Выбрать файлы" Command="{Binding SelectFilesCommand}" Classes="primary"/>
-                        <Button Content="🗄 Загрузить из БД" Command="{Binding LoadFromDatabaseCommand}" Classes="primary"/>
+                        <Button Content="🔄 Обновить" Command="{Binding RefreshCommand}" Classes="primary"/>
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <ScrollViewer Grid.Row="1" Padding="24,16">
-                <StackPanel Spacing="16" MaxWidth="700" HorizontalAlignment="Left">
-                    <TextBlock Text="Сводка по типам агрегаций" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+            <!-- Контент: партии + состав -->
+            <Grid Grid.Row="1" ColumnDefinitions="380, 20, *" Margin="16,16,16,0">
 
-                    <ItemsControl ItemsSource="{Binding TypeStats}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:TypeStatItem">
-                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
-                                        Padding="20,12" Margin="0,0,0,8">
-                                    <Grid ColumnDefinitions="*, Auto">
-                                        <TextBlock Text="{Binding TypeName}" FontSize="15" FontWeight="SemiBold"
-                                                   Foreground="#1E293B" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Count, StringFormat='{}{0} шт.'}"
-                                                   FontSize="15" Foreground="#475569" VerticalAlignment="Center"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </ScrollViewer>
+              <!-- Левая колонка: фильтр + таблица партий -->
+                <Grid Grid.Column="0" RowDefinitions="Auto, Auto, *" Margin="10">
 
-            <Border Grid.Row="2" Background="#1E293B" Padding="12">
-                <ScrollViewer Height="100" VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Logs}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="x:String">
-                                <TextBlock Text="{Binding}" Foreground="#94A3B8" FontFamily="Consolas, monospace" FontSize="12" Margin="0,2"/>
+                    <TextBlock Grid.Row="0" Text="Загруженные партии" FontSize="15" FontWeight="SemiBold" Foreground="#1E293B"/>
+
+                    <TextBox Grid.Row="1" Text="{Binding PartyFilter, Mode=TwoWay}"
+                             Watermark="Фильтр: название или Id"
+                             MinHeight="36" Margin="0,10,0,10"/>
+
+                    <ListBox Grid.Row="2"
+                             ItemsSource="{Binding FilteredParties}"
+                             SelectedItem="{Binding SelectedPartyRow}"
+                             BorderBrush="#E2E8F0" BorderThickness="1">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PartyRow">
+                                <StackPanel Margin="4,8">
+                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B"/>
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="#64748B" Margin="0,2,0,0"/>
+                                </StackPanel>
                             </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+
+
+                <!-- Правая колонка: состав выбранной партии -->
+                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock IsVisible="{Binding SelectedPartyRow, Converter={x:Static ObjectConverters.IsNull}}"
+                                   Text="Выберите партию в списке слева, чтобы увидеть её состав и журнал отправки."
+                                   FontSize="13" Foreground="#94A3B8"
+                                   Margin="0,40,0,0"/>
+
+                        <StackPanel IsVisible="{Binding SelectedPartyRow, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Spacing="14">
+
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{Binding SelectedPartyRow.Name}" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+                                <TextBlock Text="{Binding SelectedPartyRow.Subtitle}" FontSize="12" Foreground="#64748B"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
+                                <Button Content="→ Отправить в HonestSign"
+                                        Command="{Binding SendToHonestSignCommand}"
+                                        IsVisible="{Binding SelectedPartyRow.HasAggregations}"
+                                        Classes="primary"/>
+                                <Button Content="🗑 Удалить"
+                                        Command="{Binding DeletePartyCommand}"
+                                        Classes="secondary"/>
+                            </StackPanel>
+
+                            <TextBlock Text="Состав партии:" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B"/>
+                            <ItemsControl ItemsSource="{Binding PartyTypeStats}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TypeStatItem">
+                                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                                Padding="16,10" Margin="0,0,0,6">
+                                            <Grid ColumnDefinitions="*, Auto">
+                                                <TextBlock Text="{Binding TypeName}" FontSize="14" Foreground="#1E293B" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Count, StringFormat='{}{0} шт.'}"
+                                                           FontSize="14" Foreground="#475569" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Text="Журнал отправки в HonestSign:" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Content="🧹 Очистить"
+                                        Command="{Binding ClearJournalCommand}"
+                                        IsVisible="{Binding SelectedPartyRow.HasAggregations}"
+                                        Classes="secondary"
+                                        Height="30" Padding="12,0"/>
+                            </Grid>
+
+                            <ItemsControl ItemsSource="{Binding SentJournal}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Text="{Binding}" FontSize="12" Foreground="#64748B" FontFamily="Consolas, monospace" Margin="0,2"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
                 </ScrollViewer>
+            </Grid>
+
+            <!-- Разделитель: тянешь мышью — высота консоли меняется -->
+            <GridSplitter Grid.Row="2" Height="8"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Center"
+                          Background="#E2E8F0"
+                          ResizeBehavior="PreviousAndNext"
+                          ResizeDirection="Rows"
+                          Cursor="SizeNorthSouth"/>
+             
+
+         
+            <!-- Консоль лога -->
+            <Border Grid.Row="3" Background="#1E293B" Padding="12">
+                <Grid RowDefinitions="Auto, *">
+
+                    <!-- Шапка консоли -->
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <TextBlock Text="Консоль" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#64748B" VerticalAlignment="Center"/>
+
+                        <Button Grid.Column="1" HorizontalAlignment="Right"
+                                Content="🗑 Очистить"
+                                Command="{Binding ClearConsoleCommand}"
+                                Height="28" Padding="10,0"
+                                FontSize="12"
+                                Foreground="White"
+                                Background="#334155"
+                                BorderBrush="#475569"/>
+                    </Grid>
+
+                    <ScrollViewer x:Name="LogScroller" Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Logs}">
+
+                             <ItemsControl.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Очистить консоль"
+                                              Command="{Binding $parent[Window].DataContext.ClearConsoleCommand}"/>
+                                </ContextMenu>
+                            </ItemsControl.ContextMenu>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}"
+                                               Foreground="#94A3B8"
+                                               FontFamily="Consolas, monospace"
+                                               FontSize="13"
+                                               TextWrapping="WrapWithOverflow"
+                                               Margin="0,2"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
             </Border>
+
+                
+            <!-- Оверлей загрузки: поверх всего содержимого -->
+            <Border Grid.Row="0" Grid.RowSpan="4"
+                    IsVisible="{Binding IsBusy}"
+                    Background="#80000000"
+                    ZIndex="100">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                    <ProgressBar IsIndeterminate="True" Width="240" Height="6"/>
+                    <TextBlock Text="Обработка..."
+                               Foreground="White" FontSize="14"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+
 
         </Grid>
     </Border>

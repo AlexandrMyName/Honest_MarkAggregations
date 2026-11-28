@@ -8,7 +8,7 @@
         Icon="/Assets/favicon.ico"
         x:Class="IKAMark.Utils.Aggregations.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="IKAMark-Tools. Управление агрегациями"
+        Title="IKAMark-Tools. Инструменты систем агрегации IKAMark"
         Background="#F1F5F9"
         WindowStartupLocation="CenterScreen"
         Width="1080" Height="720">

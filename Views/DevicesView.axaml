@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IKAMark.Utils.Aggregations.ViewModels"
+             x:Class="IKAMark.Utils.Aggregations.Views.DevicesView"
+             x:DataType="vm:DevicesViewModel">
+
+    <Border Background="White" Margin="20" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Grid RowDefinitions="Auto, *, Auto">
+
+            <!-- Шапка -->
+            <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16">
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Button Grid.Column="0" Content="← Назад" Command="{Binding GoToMenuCommand}" Classes="secondary"
+                            VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="Устройства" FontSize="18" FontWeight="SemiBold" Foreground="#1E293B"/>
+                        <TextBlock Text="Сканеры, принтеры и камеры. Двойной клик — редактирование." FontSize="13" Foreground="#64748B"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="＋ Добавить" Command="{Binding AddCommand}" Classes="primary"/>
+                </Grid>
+            </Border>
+
+            <!-- Список -->
+            <ListBox Grid.Row="1" ItemsSource="{Binding Rows}"
+                     SelectedItem="{Binding SelectedRow}"
+                     DoubleTapped="OnListDoubleTapped"
+                     Margin="16" BorderBrush="#E2E8F0" BorderThickness="1">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DeviceRow">
+                        <Grid ColumnDefinitions="*, Auto, Auto, Auto, Auto" Margin="8,10">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B"/>
+                                <TextBlock Text="{Binding ConnectionText}" FontSize="12" Foreground="#64748B"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding KindText}" FontSize="12" Foreground="#475569"
+                                       VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <Ellipse Grid.Column="2" Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,6,0"
+                                     Classes.connected="{Binding IsConnected}">
+                                <Ellipse.Styles>
+                                    <Style Selector="Ellipse.connected">
+                                        <Setter Property="Fill" Value="#22C55E"/>
+                                    </Style>
+                                    <Style Selector="Ellipse:not(.connected)">
+                                        <Setter Property="Fill" Value="#CBD5E1"/>
+                                    </Style>
+                                </Ellipse.Styles>
+                            </Ellipse>
+
+                            <Button Grid.Column="3" Content="Подключить" Classes="secondary"
+                                    Height="28" Padding="10,0" FontSize="12" Margin="0,0,8,0"
+                                    Command="{Binding $parent[ListBox].DataContext.ConnectCommand}"
+                                    CommandParameter="{Binding}"/>
+                            <Button Grid.Column="4" Content="✕" Classes="secondary"
+                                    Height="28" Padding="8,0" FontSize="12"
+                                    Command="{Binding $parent[ListBox].DataContext.RemoveCommand}"
+                                    CommandParameter="{Binding}"/>
+
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Нижняя панель -->
+            <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="16,10">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Content="✎ Редактировать" Command="{Binding EditCommand}" Classes="secondary"/>
+                    <Button Content="⏻ Отключить всё" Command="{Binding DisconnectCommand}" Classes="secondary"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

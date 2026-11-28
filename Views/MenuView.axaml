@@ -8,6 +8,7 @@
              x:Class="IKAMark.Utils.Aggregations.Views.MenuView"
              x:DataType="vm:MenuViewModel">
 
+
     <UserControl.Styles>
         <!-- Квадратик инициалов -->
         <Style Selector="Border.initialsBox">
@@ -48,6 +49,7 @@
         <Style Selector="Button.logout:pointerover">
             <Setter Property="Foreground" Value="#DC2626"/>
         </Style>
+
 
         <!-- Плавные переходы состояния карточки: цвет рамки и тень -->
         <Style Selector="Button.card /template/ ContentPresenter">
@@ -217,7 +219,7 @@
 
             <!-- Подпись -->
             <TextBlock Grid.Row="2" Classes="footer"
-                       Text="IKAMark · Управление кодами маркировки"
+                       Text="IKAMark· Инструменты агрегации"
                        HorizontalAlignment="Center" Margin="0,14,0,0"/>
         </Grid>
     </Panel>

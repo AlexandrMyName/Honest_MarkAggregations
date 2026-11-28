@@ -8,6 +8,7 @@ using System.Reactive;
 using System.Linq; 
 using ReactiveUI;
 using System;
+using IKAMark.Utils.Aggregations.Models.Aggregations;
 
 
 namespace IKAMark.Utils.Aggregations.ViewModels;
@@ -21,13 +22,15 @@ public class ExportViewModel : ViewModelBase
         ILogService log,
         IDialogService dialogs,
         IExcelExportService excel,
-        INavigationService navigation) : base(navigation){
+        INavigationService navigation,
+        IDbErrorService dbErrors) : base(navigation){
         //_______________________________________________
         _databaseService = databaseService;
         _log = log;
         _dialogs = dialogs;
         _excel = excel;
         _navigation = navigation;
+        _dbErrors = dbErrors;
 
         _selectedTypeOption = AggregationTypeOptions[0];
          
@@ -41,7 +44,8 @@ public class ExportViewModel : ViewModelBase
     public ReactiveCommand<Unit, Unit> ExportToExcelCommand { get; }
     public ReactiveCommand<Unit, Unit> LoadFromDatabaseCommand { get; }
 
-
+      
+    private readonly IDbErrorService _dbErrors;
     private readonly IAggregationRepository _databaseService;
     private readonly ILogService _log;
     private readonly IDialogService _dialogs;
@@ -133,10 +137,7 @@ public class ExportViewModel : ViewModelBase
             FilterType = value?.Value;
         }
     }
-
-   
-
- 
+     
 
     private async Task LoadFromDatabaseAsync()
     {
@@ -155,6 +156,7 @@ public class ExportViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
+            await _dbErrors.ShowIfDbErrorAsync(ex);
             _log.Error($"Ошибка загрузки из БД: {ex.Message}");
         }
     }

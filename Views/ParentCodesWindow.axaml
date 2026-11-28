@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:IKAMark.Utils.Aggregations.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="720" d:DesignHeight="480"
+        x:Class="IKAMark.Utils.Aggregations.Views.ParentCodesWindow"
+        x:DataType="vm:ParentCodesViewModel"
+        Title="Коды с родительской упаковкой"
+        Width="720" Height="480"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="Коды уже находятся в упаковках Честного Знака"
+                       FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+            <TextBlock Text="{Binding ParentCount, StringFormat='Родительских упаковок: {0}'}"
+                       FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+            <TextBlock Text="Чтобы загрузить эти коды в новую партию, родительские упаковки нужно расформировать."
+                       FontSize="13" Foreground="#64748B" Margin="0,2,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Entries}"
+                  CanUserSortColumns="True"
+                  CanUserResizeColumns="True"
+                  GridLinesVisibility="Horizontal"
+                  BorderBrush="#E2E8F0" BorderThickness="1"
+                  HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Внутренний код" Binding="{Binding InternalCode}" Width="2*"/>
+                <DataGridTextColumn Header="Родительская упаковка" Binding="{Binding ParentCode}" Width="*" IsReadOnly="True"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10"
+                    HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Отмена" Command="{Binding CancelCommand}" Width="140" Height="36"/>
+            <Button Content="Расформировать" Command="{Binding DisbandCommand}" Width="180" Height="36" Classes="primary"/>
+        </StackPanel>
+
+    </Grid>
+</Window>

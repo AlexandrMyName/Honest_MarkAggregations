@@ -14,6 +14,18 @@
 		<AvaloniaResource Include="Assets\**" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <COMReference Include="CoreScanner">
+	    <WrapperTool>tlbimp</WrapperTool>
+	    <VersionMinor>0</VersionMinor>
+	    <VersionMajor>1</VersionMajor>
+	    <Guid>db07b9fc-18b0-4b55-9a44-31d2c2f87875</Guid>
+	    <Lcid>0</Lcid>
+	    <Isolated>false</Isolated>
+	    <EmbedInteropTypes>true</EmbedInteropTypes>
+	  </COMReference>
+	</ItemGroup>
+
 	<!-- Файлы, копируемые в выходную папку -->
 	<ItemGroup>
 		<None Update="appsettings.json">
@@ -25,16 +37,21 @@
 	</ItemGroup>
 
 	<ItemGroup>
-
+		<PackageReference Include="System.IO.Ports" Version="9.0.0" />
+	</ItemGroup>
+	
+	
+	<ItemGroup> 
 		<PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
 
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.0" />
-		
-		<PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="8.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+
+		<PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.15" />
+
+		<!-- <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" /> --> 
   
 		<PackageReference Include="Avalonia" Version="11.2.5" />
 		<PackageReference Include="Avalonia.Desktop" Version="11.2.5" />
@@ -45,6 +62,11 @@
 		<PackageReference Include="Avalonia.Diagnostics" Version="11.2.5" Condition="'$(Configuration)' == 'Debug'" />
 
 		<PackageReference Include="ClosedXML" Version="0.105.1" />
+
+
+		<PackageReference Include="Refit" Version="16.4.0" />
+		<PackageReference Include="Refit.HttpClientFactory" Version="16.4.0" />
+		<PackageReference Include="Refit.Reflection" Version="16.4.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -57,3 +79,7 @@
 	  </AvaloniaResource>
 	</ItemGroup>
 </Project>
+
+
+
+
