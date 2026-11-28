@@ -1,18 +1,47 @@
 ﻿using IKAMark.Utils.Aggregations.Data.Repositories;
 using IKAMark.Utils.Aggregations.Models;
 using IKAMark.Utils.Aggregations.Services;
+using System.Collections.ObjectModel;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Reactive;
+using System.Linq; 
 using ReactiveUI;
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Reactive;
-using System.Threading.Tasks;
+
 
 namespace IKAMark.Utils.Aggregations.ViewModels;
 
+
 public class ExportViewModel : ViewModelBase
 {
+
+    public ExportViewModel(
+        IAggregationRepository databaseService,
+        ILogService log,
+        IDialogService dialogs,
+        IExcelExportService excel,
+        INavigationService navigation) : base(navigation){
+        //_______________________________________________
+        _databaseService = databaseService;
+        _log = log;
+        _dialogs = dialogs;
+        _excel = excel;
+        _navigation = navigation;
+
+        _selectedTypeOption = AggregationTypeOptions[0];
+         
+        ExportToExcelCommand    = ReactiveCommand.CreateFromTask(ExportToExcelAsync);
+        LoadFromDatabaseCommand = ReactiveCommand.CreateFromTask(LoadFromDatabaseAsync);
+
+        _ = LoadFromDatabaseAsync();
+        _navigation = navigation;
+    } 
+
+    public ReactiveCommand<Unit, Unit> ExportToExcelCommand { get; }
+    public ReactiveCommand<Unit, Unit> LoadFromDatabaseCommand { get; }
+
+
     private readonly IAggregationRepository _databaseService;
     private readonly ILogService _log;
     private readonly IDialogService _dialogs;
@@ -105,32 +134,9 @@ public class ExportViewModel : ViewModelBase
         }
     }
 
-    public ReactiveCommand<Unit, Unit> GoToMenuCommand { get; }
-    public ReactiveCommand<Unit, Unit> ExportToExcelCommand { get; }
-    public ReactiveCommand<Unit, Unit> LoadFromDatabaseCommand { get; }
+   
 
-    public ExportViewModel(
-        IAggregationRepository databaseService,
-        ILogService log,
-        IDialogService dialogs,
-        IExcelExportService excel,
-        INavigationService navigation)
-    {
-        _databaseService = databaseService;
-        _log        = log;
-        _dialogs    = dialogs;
-        _excel      = excel;
-        _navigation = navigation;
-
-        _selectedTypeOption = AggregationTypeOptions[0];
-
-        GoToMenuCommand = ReactiveCommand.Create(() => _navigation.NavigateTo<MenuViewModel>());
-        ExportToExcelCommand = ReactiveCommand.CreateFromTask(ExportToExcelAsync);
-        LoadFromDatabaseCommand = ReactiveCommand.CreateFromTask(LoadFromDatabaseAsync);
-
-        _ = LoadFromDatabaseAsync();
-        _navigation = navigation;
-    }
+ 
 
     private async Task LoadFromDatabaseAsync()
     {

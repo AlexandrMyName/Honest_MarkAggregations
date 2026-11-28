@@ -28,8 +28,7 @@ public class ImportViewModel : ViewModelBase
 
     /// <summary>Сводка по типам для экрана загрузки</summary>
     public ObservableCollection<TypeStatItem> TypeStats { get; } = new();
-
-    public ReactiveCommand<Unit, Unit> GoToMenuCommand { get; }
+     
     public ReactiveCommand<Unit, Unit> SelectFilesCommand { get; }
     public ReactiveCommand<Unit, Unit> LoadFromDatabaseCommand { get; }
      
@@ -38,14 +37,13 @@ public class ImportViewModel : ViewModelBase
         IAggregationRepository databaseService,
         ILogService log,
         IDialogService dialogs,
-        INavigationService navigation)
+        INavigationService navigation) : base(navigation)
     {
         _databaseService = databaseService;
         _log = log;
         _dialogs = dialogs;
         _navigation = navigation;
-
-        GoToMenuCommand = ReactiveCommand.Create(() => _navigation.NavigateTo<MenuViewModel>());
+         
         SelectFilesCommand = ReactiveCommand.CreateFromTask(SelectFilesAsync);
         LoadFromDatabaseCommand = ReactiveCommand.CreateFromTask(LoadFromDatabaseAsync);
 

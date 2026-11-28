@@ -22,7 +22,7 @@ public class MenuViewModel : ViewModelBase
 
     public ObservableCollection<MenuItemViewModel> Items { get; } = new();
 
-    public MenuViewModel(IScreenRegistry registry, INavigationService navigation)
+    public MenuViewModel(IScreenRegistry registry, INavigationService navigation) : base(navigation)
     {
         foreach (var screen in registry.Screens)
         {

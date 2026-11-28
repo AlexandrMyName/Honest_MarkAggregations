@@ -13,7 +13,7 @@ public class MainViewModel : ViewModelBase
         set => this.RaiseAndSetIfChanged(ref _currentPage, value);
     }
 
-    public MainViewModel(INavigationService navigation)
+    public MainViewModel(INavigationService navigation) : base(navigation)
     {
         navigation.CurrentChanged += () => CurrentPage = navigation.Current;
         navigation.NavigateTo<MenuViewModel>();   // стартовый экран
