@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Threading.Tasks;
 
-namespace IKAMark.Utils.Aggregations;
+namespace IKAMark.Utils.Aggregations.Extentions;
 
 
 public static class ApplicationServiceExtensions

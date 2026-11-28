@@ -1,16 +1,14 @@
 ﻿using IKAMark.Utils.Aggregations.Data;
-using IKAMark.Utils.Aggregations.Data.Repositories; 
+using IKAMark.Utils.Aggregations.Data.Repositories;
 using IKAMark.Utils.Aggregations.Services;
 using IKAMark.Utils.Aggregations.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection; 
+using Microsoft.Extensions.DependencyInjection;
 using rabbit_lib.Core;
 using System;
 
-
 namespace IKAMark.Utils.Aggregations;
-
 
 public static class ServiceCollectionExtensions
 {
@@ -27,13 +25,26 @@ public static class ServiceCollectionExtensions
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
             .Build());
 
+        // БД: рабочая база агрегаций и отдельная база Users
         services.AddDbContextFactory<AppDbContext>((sp, options) =>
         {
-            var appConfig = sp.GetRequiredService<IAppConfiguration>();
-            options.UseNpgsql(appConfig.DbConnectionString);
+            var configuration = sp.GetRequiredService<IConfiguration>();
+            options.UseNpgsql(configuration.GetConnectionString("MainDb"));
         });
 
+        services.AddDbContextFactory<UsersDbContext>((sp, options) =>
+        {
+            var configuration = sp.GetRequiredService<IConfiguration>();
+            options.UseNpgsql(configuration.GetConnectionString("UsersDb"));
+        });
+
+        // Репозитории
         services.AddSingleton<IAggregationRepository, AggregationRepository>();
+        services.AddSingleton<IUserRepository, UserRepository>();
+
+        // Авторизация
+        services.AddSingleton<IAuthService, AuthService>();
+        services.AddTransient<AuthViewModel>();
 
         // Rabbit
         services.AddSingleton<RabbitBackService>(sp =>
@@ -64,7 +75,7 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// ЕДИНСТВЕННОЕ место, где перечисляются экраны приложения.
     /// Новый экран = две строки здесь + пара файлов ViewModel/View.
-    /// </summary> 
+    /// </summary>
     public static IServiceCollection AddScreens(this IServiceCollection services)
     {
         services.AddSingleton(sp => new ScreenDescriptor("📥 ЗАГРУЗКА", "Импорт из .txt файлов", typeof(ImportViewModel)));

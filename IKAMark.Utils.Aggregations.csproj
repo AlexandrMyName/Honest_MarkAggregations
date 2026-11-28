@@ -26,6 +26,8 @@
 
 	<ItemGroup>
 
+		<PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.0" />
 		
@@ -47,5 +49,11 @@
 
 	<ItemGroup>
 		<ProjectReference Include="rabbit.lib\rabbit.lib.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <AvaloniaResource Update="Assets\intelkaPromo.ico">
+	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+	  </AvaloniaResource>
 	</ItemGroup>
 </Project>

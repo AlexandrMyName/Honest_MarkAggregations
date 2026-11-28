@@ -8,32 +8,217 @@
              x:Class="IKAMark.Utils.Aggregations.Views.MenuView"
              x:DataType="vm:MenuViewModel">
 
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="30">
-        <TextBlock Text="Управление агрегациями" FontSize="32" FontWeight="Bold"
-                   Foreground="#1E293B" HorizontalAlignment="Center"/>
-        <TextBlock Text="Выберите действие для продолжения" FontSize="16" Foreground="#64748B"
-                   HorizontalAlignment="Center" Margin="0,-20,0,0"/>
+    <UserControl.Styles>
+        <!-- Квадратик инициалов -->
+        <Style Selector="Border.initialsBox">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Background" Value="#4F46E5"/>
+        </Style>
 
-        <ItemsControl ItemsSource="{Binding Items}" HorizontalAlignment="Center">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="40"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:MenuItemViewModel">
-                    <Button Command="{Binding OpenCommand}" Width="280" Height="160"
-                            Background="White" BorderBrush="#E2E8F0" BorderThickness="2">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
-                            <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="SemiBold"
-                                       Foreground="#0F172A" HorizontalAlignment="Center"/>
-                            <TextBlock Text="{Binding Description}" FontSize="14"
-                                       Foreground="#64748B" HorizontalAlignment="Center"
-                                       TextWrapping="Wrap" TextAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </StackPanel>
+        <Style Selector="TextBlock.initialsText">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="TextBlock.userNameText">
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+        </Style>
+
+        <!-- «Выйти»: текстовая кнопка, краснеет при наведении -->
+        <Style Selector="Button.logout">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Foreground" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.logout:pointerover">
+            <Setter Property="Foreground" Value="#DC2626"/>
+        </Style>
+
+        <!-- Плавные переходы состояния карточки: цвет рамки и тень -->
+        <Style Selector="Button.card /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BoxShadow" Value="0 1 2 0 #0F1E293B, 0 8 24 -6 #141E293B"/>
+            <Setter Property="Padding" Value="32 30"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.18"/>
+                    <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.card:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#4F46E5"/>
+            <Setter Property="BoxShadow" Value="0 1 2 0 #0F4F46E5, 0 16 36 -8 #2E4F46E5"/>
+        </Style>
+
+        <Style Selector="Button.card:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FBFCFE"/>
+            <Setter Property="BorderBrush" Value="#4F46E5"/>
+            <Setter Property="BoxShadow" Value="0 1 2 0 #0F1E293B, 0 6 16 -4 #141E293B"/>
+        </Style>
+
+        <!-- Фокус с клавиатуры: тонкое индиго-кольцо, не мешает раскладке -->
+        <Style Selector="Button.card:focus /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="#4F46E5"/>
+        </Style>
+
+        <!-- Акцентная полоса под заголовком страницы -->
+        <Style Selector="Rectangle.accentBar">
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="RadiusX" Value="2"/>
+            <Setter Property="RadiusY" Value="2"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Fill">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                        <GradientStop Color="#4F46E5" Offset="0"/>
+                        <GradientStop Color="#818CF8" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style Selector="TextBlock.pageTitle">
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="LetterSpacing" Value="-0.4"/>
+        </Style>
+
+        <Style Selector="TextBlock.pageSubtitle">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="LetterSpacing" Value="0.2"/>
+        </Style>
+
+        <Style Selector="TextBlock.cardTitle">
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="LetterSpacing" Value="0.2"/>
+        </Style>
+
+        <Style Selector="TextBlock.cardDescription">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+
+        <Style Selector="TextBlock.footer">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="LetterSpacing" Value="0.4"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <!-- Фон: база + мягкое «сияние» сверху слева -->
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#FBFCFE" Offset="0"/>
+                    <GradientStop Color="#EEF1FB" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <Ellipse Width="900" Height="500"
+                 Opacity="0.5" IsHitTestVisible="False"
+                 HorizontalAlignment="Left" VerticalAlignment="Top"
+                 Margin="-260,-320,0,0">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Color="#33A5B4FC" Offset="0"/>
+                    <GradientStop Color="#00A5B4FC" Offset="1"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- Основная разметка: шапка / содержимое / подпись -->
+        <Grid RowDefinitions="Auto,*,Auto" Margin="56,40,56,18">
+
+            <!-- Шапка -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,32">
+
+                <!-- Заголовок слева -->
+                <StackPanel Grid.Column="0" Spacing="8">
+                    <Rectangle Classes="accentBar"/>
+                    <TextBlock Classes="pageTitle" Text="Управление агрегациями"/>
+                    <TextBlock Classes="pageSubtitle" Text="Выберите действие для продолжения"/>
+                </StackPanel>
+
+                <!-- Пользователь: инициалы, имя, разделитель, выход -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Spacing="14"
+                            Margin="0,0,28,0">
+                    <Border Classes="initialsBox">
+                        <TextBlock Classes="initialsText" Text="{Binding CurrentUserInitials}"/>
+                    </Border>
+                    <TextBlock Classes="userNameText" Text="{Binding CurrentUserName}"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding CurrentUserName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    <Rectangle Width="1" Height="18" Fill="#E2E8F0" VerticalAlignment="Center"/>
+                    <Button Classes="logout" Content="Выйти"
+                            Command="{Binding LogoutCommand}"
+                            VerticalAlignment="Center"/>
+                </StackPanel>
+                 
+            </Grid>
+
+            <!-- Содержимое: карточки -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Items}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              MaxWidth="1180">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding Columns}"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MenuItemViewModel">
+                            <Button Classes="card" Margin="12"
+                                    MinWidth="250" MaxWidth="330"
+                                    HorizontalAlignment="Stretch"
+                                    Command="{Binding OpenCommand}">
+                                <StackPanel Spacing="6" VerticalAlignment="Center">
+                                    <TextBlock Classes="cardTitle" Text="{Binding Title}"/>
+                                    <TextBlock Classes="cardDescription"
+                                               Text="{Binding Description}"/>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Подпись -->
+            <TextBlock Grid.Row="2" Classes="footer"
+                       Text="IKAMark · Управление кодами маркировки"
+                       HorizontalAlignment="Center" Margin="0,14,0,0"/>
+        </Grid>
+    </Panel>
 </UserControl>

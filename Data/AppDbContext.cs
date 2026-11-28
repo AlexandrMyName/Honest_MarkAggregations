@@ -15,7 +15,7 @@ namespace IKAMark.Utils.Aggregations.Data;
 /// </summary>
 public sealed class AppDbContext : DbContext
 {
-    public DbSet<Aggregation> Aggregations => Set<Aggregation>();
+    public DbSet<Aggregation> Aggregations => Set<Aggregation>(); 
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
@@ -44,8 +44,7 @@ public sealed class AppDbContext : DbContext
     private void Normalize()
     {
         foreach (var entry in ChangeTracker.Entries<Aggregation>()
-                     .Where(e => e.State is EntityState.Added or EntityState.Modified))
-        {
+                     .Where(e => e.State is EntityState.Added or EntityState.Modified)){
             entry.Entity.InternalCodesCount = entry.Entity.InternalCodes?.Count ?? 0;
             entry.Entity.DateTimeCreate = DateTime.SpecifyKind(
                 entry.Entity.DateTimeCreate, DateTimeKind.Unspecified);

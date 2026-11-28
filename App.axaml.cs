@@ -4,6 +4,7 @@ using IKAMark.Utils.Aggregations.Views;
 using Avalonia.Markup.Xaml;
 using Avalonia;
 using System;
+using IKAMark.Utils.Aggregations.Extentions;
 
 
 namespace IKAMark.Utils.Aggregations;

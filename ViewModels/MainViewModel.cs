@@ -16,6 +16,6 @@ public class MainViewModel : ViewModelBase
     public MainViewModel(INavigationService navigation) : base(navigation)
     {
         navigation.CurrentChanged += () => CurrentPage = navigation.Current;
-        navigation.NavigateTo<MenuViewModel>();   // стартовый экран
+        navigation.NavigateTo<AuthViewModel>();   // сначала вход, потом меню
     }
 }
