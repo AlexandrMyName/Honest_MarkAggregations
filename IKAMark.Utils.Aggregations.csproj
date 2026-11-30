@@ -7,10 +7,11 @@
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<AvaloniaVersion>11.2.5</AvaloniaVersion>
 		<!-- Вложенная библиотека: исключаем её исходники и obj из компиляции основного проекта -->
-		<DefaultItemExcludes>$(DefaultItemExcludes);rabbit.lib\**</DefaultItemExcludes>
-		<Platforms>AnyCPU;x86</Platforms>
-	</PropertyGroup>
+		<DefaultItemExcludes>$(DefaultItemExcludes);rabbit.lib\**;IKAMark.Utils.Generations\**</DefaultItemExcludes>
 
+		<Platforms>AnyCPU;x86</Platforms> 
+	</PropertyGroup>
+  
 	<ItemGroup>
 		<AvaloniaResource Include="Assets\**" />
 	</ItemGroup>
@@ -72,17 +73,18 @@
 		<PackageReference Include="Avalonia.Diagnostics" Version="11.2.5" Condition="'$(Configuration)' == 'Debug'" />
 
 		<PackageReference Include="ClosedXML" Version="0.105.1" />
-
-
+ 
 		<PackageReference Include="Refit" Version="16.4.0" />
 		<PackageReference Include="Refit.HttpClientFactory" Version="16.4.0" />
 		<PackageReference Include="Refit.Reflection" Version="16.4.0" />
 	</ItemGroup>
-
+	
 	<ItemGroup>
+		<ProjectReference Include="IKAMark.Utils.Generations\IKAMark.Utils.Generations.csproj" />
 		<ProjectReference Include="rabbit.lib\rabbit.lib.csproj" />
 	</ItemGroup>
 
+	
 	<ItemGroup>
 	  <AvaloniaResource Update="Assets\intelkaPromo.ico">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
