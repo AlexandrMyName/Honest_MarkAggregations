@@ -80,7 +80,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\IKAMark.Utils.Generations\IKAMark.Utils.Generations.csproj" />
 		<ProjectReference Include="rabbit.lib\rabbit.lib.csproj" />
 	</ItemGroup>
 

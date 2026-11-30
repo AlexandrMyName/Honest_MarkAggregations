@@ -525,6 +525,9 @@ public class AggregationViewModel : ViewModelBase
             // 3. Если достигли лимита -> Запускаем печать
             if (CanClose && !IsWaitingForConfirm)
                 await StartClosingSequenceAsync();
+ 
+             
+
         }
         else
         {

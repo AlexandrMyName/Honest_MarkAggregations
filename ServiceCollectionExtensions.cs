@@ -61,7 +61,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPartyRepository, PartyRepository>();
         services.AddSingleton<ISSCCRepository, SsccRepository>();
 
-
         // 4. Брокер  
         services.AddSingleton<RabbitBackService>(sp =>
         {

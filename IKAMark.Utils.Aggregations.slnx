@@ -3,9 +3,9 @@
     <Platform Name="Any CPU" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="../IKAMark.Utils.Generations/IKAMark.Utils.Generations.csproj" Id="aeeacd82-8a1e-46c6-98db-547a301d714e" />
   <Project Path="IKAMark.Utils.Aggregations.csproj">
     <Platform Solution="*|x86" Project="x86" />
   </Project>
+  <Project Path="IKAMark.Utils.Generations/IKAMark.Utils.Generations.csproj" />
   <Project Path="rabbit.lib/rabbit.lib.csproj" />
 </Solution>

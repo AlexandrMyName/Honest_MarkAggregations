@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FileSharingUsed xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <IsAggregationsUsed>false</IsAggregationsUsed>
+  <IsProductUsed>false</IsProductUsed>
+  <IsPartyIdUsed>false</IsPartyIdUsed>
+  <IsPartyTypeUsed>false</IsPartyTypeUsed>
+  <IsReceiptIdUsed>false</IsReceiptIdUsed>
+</FileSharingUsed>
