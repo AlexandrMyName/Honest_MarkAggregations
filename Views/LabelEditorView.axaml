@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:IKAMark.Utils.Aggregations.ViewModels"
+             xmlns:m="using:IKAMark.Utils.Aggregations.Models"
+             x:Class="IKAMark.Utils.Aggregations.Views.LabelEditorView"
+             x:DataType="vm:LabelEditorViewModel">
+
+    <Border Background="White" Margin="20" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Grid RowDefinitions="Auto, *, Auto">
+
+            <!-- Шапка -->
+            <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16">
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Button Grid.Column="0" Content="← Назад" Command="{Binding GoToMenuCommand}" Classes="secondary"
+                            VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="Редактор этикеток" FontSize="18" FontWeight="SemiBold" Foreground="#1E293B"/>
+                        <TextBlock Text="Создание шаблонов и назначение принтерам. Плейсхолдеры: _code_, _first_, _second_, _date_"
+                                   FontSize="13" Foreground="#64748B"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="＋ Новый шаблон" Command="{Binding NewCommand}" Classes="primary"/>
+                </Grid>
+            </Border>
+
+            <!-- Контент -->
+            <Grid Grid.Row="1" ColumnDefinitions="320, 16, *">
+                <Grid Grid.Column="0" RowDefinitions="Auto, *, Auto" Margin="16,16,0,16">
+
+                    <TextBox Grid.Row="0" Text="{Binding Filter}" Watermark="Поиск шаблона…"
+                              CornerRadius="0"/>
+
+                    <ListBox Grid.Row="1" ItemsSource="{Binding FilteredRows}"
+                             SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
+                             Margin="0,10,0,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:LabelTemplate">
+                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="#1E293B" Margin="6,10"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <TextBlock Grid.Row="2" Text="{Binding FilteredRows.Count, StringFormat='Шаблонов: {0}'}"
+                               FontSize="12" Foreground="#94A3B8" Margin="0,8,0,0"/>
+                </Grid>
+
+                <Grid Grid.Column="2" RowDefinitions="Auto, Auto, *, Auto" Margin="0,16,16,16"
+                      IsVisible="{Binding HasSelection}">
+
+                    <StackPanel Grid.Row="0" Spacing="4">
+                        <TextBlock Text="Название шаблона" FontSize="12" Foreground="#64748B"/>
+                        <TextBox Text="{Binding SelectedTemplate.Name}" Height="36" CornerRadius="0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Spacing="4" Margin="0,12,0,0">
+                        <TextBlock Text="Содержимое (команды принтера)" FontSize="12" Foreground="#64748B"/>
+                        <TextBox Text="{Binding SelectedTemplate.Content}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" Height="180"
+                                 FontFamily="Consolas" FontSize="12"/>
+                        <TextBlock Text="{Binding AssignedToText}" FontSize="12" Foreground="#475569" Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="2" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
+                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                CornerRadius="0" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="Превью" FontSize="12" FontWeight="SemiBold" Foreground="#475569"/>
+                                <TextBlock Text="{Binding PreviewText}" FontFamily="Consolas" FontSize="12"
+                                           Foreground="#334155" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+
+                    <!-- Назначение принтеру -->
+                    <Border Grid.Row="3" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                            CornerRadius="0" Padding="12" Margin="0,12,0,0">
+                        <Grid ColumnDefinitions="Auto, *, Auto, Auto">
+                            <TextBlock Text="Назначить принтеру:" FontSize="13" Foreground="#475569"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding PrinterNames}"
+                                      SelectedItem="{Binding SelectedPrinter, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch" />
+                            <Button Grid.Column="2" Content="✓ Назначить" Classes="primary"
+                                      Margin="10,0,0,0" Command="{Binding AssignCommand}"/>
+                            <Button Grid.Column="3" Content="Сохранить"   Classes="secondary"
+                                      Margin="10,0,0,0" Command="{Binding SaveCommand}"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- Статус -->
+            <Border Grid.Row="2" Background="{Binding StatusBackground}" BorderBrush="#E2E8F0"
+                    BorderThickness="0,1,0,0" Padding="16,10" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusForeground}" FontSize="13"/>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

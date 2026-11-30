@@ -1,4 +1,5 @@
-﻿using IKAMark.Utils.Aggregations.Data;
+﻿using IKAMark.Utils.Aggregations.Abstractions;
+using IKAMark.Utils.Aggregations.Data;
 using IKAMark.Utils.Aggregations.Data.Repositories;
 using IKAMark.Utils.Aggregations.Models;
 using IKAMark.Utils.Aggregations.Services;
@@ -58,6 +59,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAggregationRepository, AggregationRepository>();
         services.AddSingleton<IUserRepository, UserRepository>();
         services.AddSingleton<IPartyRepository, PartyRepository>();
+        services.AddSingleton<ISSCCRepository, SsccRepository>();
+
 
         // 4. Брокер  
         services.AddSingleton<RabbitBackService>(sp =>
@@ -74,17 +77,22 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDialogService, DialogService>();
 
         // 6.1 Устройства: сканеры (позже принтеры и камеры)  
+        services.AddSingleton<IDeviceStore, DeviceConfigStore>();
+        services.AddSingleton<ILabelTemplateService, LabelTemplateService>();
+        services.AddSingleton<IPrinterService, PrinterService>();
         services.AddSingleton<IDeviceService, DeviceService>();
         services.AddSingleton<IDeviceEditor, DeviceEditor>();
 
         // 7. Бизнес-логика
         services.AddSingleton<IExcelExportService, ExcelExportService>();
         services.AddSingleton<IPartyService, PartyService>();
+      
+
 
         // 7.1 Агрегация: код короба (заглушка вместо сервера), принтер (заглушка), сервис агрегации  
-        services.AddSingleton<IBoxCodeProvider, BoxCodeProviderStub>();
-        services.AddSingleton<IPrinterService, PrinterStubService>();
-        services.AddSingleton<IAggregationService, AggregationService>();
+        //services.AddSingleton<IBoxCodeProvider, BoxCodeProviderStub>(); 
+        services.AddSingleton<IAggregationService, AggregationService>(); 
+        services.AddSingleton<ICodeImageGenerator, CodeImageGenerator>(); // Генерация кодов GS1 DataMatrix / CodeBar GS 128
 
         services.AddRefitClient<IHonestSignApi>(new RefitSettings
         {
@@ -100,7 +108,7 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddSingleton<IHonestSignClient, HonestSignClient>();
-
+        
         // 8. Навигация и корневые вьюмодели  
         services.AddSingleton<ScreenRegistry>();
         services.AddSingleton<IScreenRegistry>(sp => sp.GetRequiredService<ScreenRegistry>());
@@ -126,18 +134,20 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddScreens(this IServiceCollection services)
     {
         // Дескрипторы для меню
-        services.AddSingleton(sp => new ScreenDescriptor("📥 ЗАГРУЗКА", "Импорт из .txt файлов", typeof(ImportViewModel)));
-        services.AddSingleton(sp => new ScreenDescriptor("📤 ВЫГРУЗКА", "Экспорт в Excel с фильтром", typeof(ExportViewModel)));
+        services.AddSingleton(sp => new ScreenDescriptor("📥 ЗАГРУЗКА", "Импорт из .txt файлов",        typeof(ImportViewModel)));
+        services.AddSingleton(sp => new ScreenDescriptor("📤 ВЫГРУЗКА", "Экспорт в Excel с фильтром",   typeof(ExportViewModel)));
         services.AddSingleton(sp => new ScreenDescriptor("⚙ НАСТРОЙКИ", "Подключения к сервисам и БД", typeof(SettingsViewModel)));
-        services.AddSingleton(sp => new ScreenDescriptor("📟 УСТРОЙСТВА", "Сканеры, принтеры, камеры", typeof(DevicesViewModel)));
-        services.AddSingleton(sp => new ScreenDescriptor("🏭 СОЗДАНИЕ АГРЕГАЦИЙ", "Партии, сканирование, печать кода", typeof(AggregationViewModel)));
-
+        services.AddSingleton(sp => new ScreenDescriptor("📟 УСТРОЙСТВА", "Сканеры, принтеры, камеры",  typeof(DevicesViewModel)));
+        services.AddSingleton(sp => new ScreenDescriptor("🏭 АГРЕГИРОВАНИЕ", "Партии, сканирование, печать кода" , typeof(AggregationViewModel)));
+        services.AddSingleton(sp => new ScreenDescriptor("🏷 ЭТИКЕТКИ", "Шаблоны этикеток и привязка к принтерам", typeof(LabelEditorViewModel)));
+         
         // Вьюмодели экранов
         services.AddSingleton<ImportViewModel>();
         services.AddSingleton<ExportViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<DevicesViewModel>();
         services.AddSingleton<AggregationViewModel>();
+        services.AddSingleton<LabelEditorViewModel>();
 
         return services;
     }

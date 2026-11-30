@@ -4,19 +4,32 @@
 namespace IKAMark.Utils.Aggregations.Core;
 
 
+
 public class DeviceConfig
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public DeviceKind Kind { get; set; } = DeviceKind.Scanner;
-    public ScannerConnectionType ConnectionType { get; set; } = ScannerConnectionType.Snapi;
+    public string Name { get; set; } = "";
+    public DeviceKind Kind { get; set; }
+    public bool AutoConnect { get; set; }
 
-    public string Name { get; set; } = "Сканер";
-    public string? ComPortName { get; set; }      // только для ComPort
-    public int BaudRate { get; set; } = 9600;     // только для ComPort
+    // Общие поля подключения
+    public ScannerConnectionType ConnectionType { get; set; }
+    public PrinterConnectionType PrinterType { get; set; } = PrinterConnectionType.TcpIp;
 
-    public int? DataMatrixLength { get; set; }    // опционально: проверка длины
-    public int? SsccLength { get; set; }
-    public bool IsEnabled { get; set; } = true; 
-    public bool AutoConnect { get; set; } = true;
+    // COM-порт (сканер)
+    public string? ComPortName { get; set; }
+    public int BaudRate { get; set; } = 9600;
+    public int DataMatrixLength { get; set; }
+    public int SsccLength { get; set; }
 
+    // TCP/IP (принтер)
+    public string? IpAddress { get; set; }
+    public int Port { get; set; } = 9100;
+
+    // Драйвер Windows (Godex/Zebra/TCS) — имя принтера в системе
+    public string? PrinterName { get; set; }
+
+    // Шаблон этикетки
+    public string PrinterTemplate { get; set; } = "";
+    public Guid? ActiveTemplateId { get; set; }
 }

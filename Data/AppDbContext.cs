@@ -1,10 +1,10 @@
-﻿using IKAMark.Utils.Aggregations.Models;
-using Microsoft.EntityFrameworkCore; 
+﻿using IKAMark.Utils.Aggregations.Models.Aggregations;
+using IKAMark.Utils.Aggregations.Models;
+using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using System.Threading;
 using System.Linq;
 using System;
-using IKAMark.Utils.Aggregations.Models.Aggregations;
 
 
 namespace IKAMark.Utils.Aggregations.Data;
@@ -17,15 +17,31 @@ namespace IKAMark.Utils.Aggregations.Data;
 public sealed class AppDbContext : DbContext
 {
 
+    /// <summary>
+    /// Таблица агрегаций в системе 
+    /// </summary>
     public DbSet<Aggregation> Aggregations => Set<Aggregation>();
+
+    /// <summary>
+    /// Таблица партий в системе
+    /// </summary>
     public DbSet<Party> Parties => Set<Party>();
-     
+
+    /// <summary>
+    /// Таблица кодов формата SSCC (Короб, Паллет... КИТУ)
+    /// </summary>
+    public DbSet<SSCC> SSCCs => Set<SSCC>();
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly); 
+        modelBuilder.Entity<Aggregation>(e =>
+        {
+            e.HasKey(a => a.Id);
+            e.Property(a => a.Id).ValueGeneratedOnAdd();                                        
+        });
     }
 
     public override int SaveChanges()

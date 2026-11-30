@@ -1,215 +1,327 @@
-﻿using IKAMark.Utils.Aggregations.Core;
+﻿//using IKAMark.Utils.Aggregations.Abstractions;
+//using IKAMark.Utils.Aggregations.Core;
+//using IKAMark.Utils.Aggregations.Models;
+//using IKAMark.Utils.Devices.Communications;
+//using System;
+//using System.Collections.Generic;
+//using System.Collections.ObjectModel;
+//using System.ComponentModel;
+//using System.IO;
+//using System.Linq;
+//using System.Text.Json;
+//using System.Threading.Tasks;
+
+//namespace IKAMark.Utils.Aggregations.Services;
+
+//public interface IDeviceService : INotifyPropertyChanged
+//{
+//    Guid? ActiveScannerConfigId { get; }
+//    ObservableCollection<DeviceConfig> Devices { get; }
+//    IPrinterService Printers { get; }
+//    IScannerCommunication? ActiveScanner { get; }
+
+//    void Load();
+//    void Add(DeviceConfig config);
+//    void Update(DeviceConfig config);
+//    void Remove(Guid id);
+//    Task AutoConnectAsync();
+
+//    Task<bool> ConnectAsync(DeviceConfig config);
+//    void DisconnectScanner();
+//    void DisconnectAll();
+
+//    void SwitchScannerFunction(ScannerFunctionType function);
+
+//    event Action<string, CodeType, ScannerFunctionType>? Scanned;
+//    event Action<string, string>? DeviceLog;
+//}
+
+//public class DeviceService : IDeviceService
+//{
+//    private static readonly string ConfigPath = Path.Combine(
+//        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+//        "IKAMark", "devices.json");
+
+//    public ObservableCollection<DeviceConfig> Devices { get; } = new();
+//    public IScannerCommunication? ActiveScanner { get; private set; }
+//    public IPrinterService Printers { get; }
+
+//    private Guid? _activeScannerConfigId;
+//    public Guid? ActiveScannerConfigId => _activeScannerConfigId;
+
+//    public event Action<string, CodeType, ScannerFunctionType>? Scanned;
+//    public event Action<string, string>? DeviceLog;
+//    public event PropertyChangedEventHandler? PropertyChanged;
+
+//    private DeviceConfig? _activeScannerConfig;
+
+//    public DeviceService(IPrinterService printerService)
+//    {
+//        Printers = printerService;
+//    }
+
+//    private void NotifyScannerChanged() =>
+//        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActiveScannerConfigId)));
+
+//    public void Load()
+//    {
+//        Devices.Clear();
+//        if (!File.Exists(ConfigPath)) return;
+//        var list = JsonSerializer.Deserialize<List<DeviceConfig>>(File.ReadAllText(ConfigPath)) ?? new();
+//        foreach (var d in list) Devices.Add(d);
+//        Printers.Load();
+//    }
+
+//    public void Add(DeviceConfig config) { Devices.Add(config); Save(); }
+//    public void Update(DeviceConfig config) => Save();
+
+//    public void Remove(Guid id)
+//    {
+//        var device = Devices.FirstOrDefault(x => x.Id == id);
+//        if (device is null) return;
+
+//        if (device.Kind == DeviceKind.Scanner && _activeScannerConfig?.Id == id)
+//            DisconnectScanner();
+//        else if (device.Kind == DeviceKind.Printer)
+//            Printers.Disconnect(id);
+
+//        Devices.Remove(device);
+//        Save();
+//    }
+
+//    public async Task AutoConnectAsync()
+//    {
+//        foreach (var d in Devices.Where(x => x.AutoConnect))
+//            await ConnectAsync(d);
+//    }
+
+//    public async Task<bool> ConnectAsync(DeviceConfig config)
+//    {
+//        if (config.Kind == DeviceKind.Printer)
+//            return await Printers.ConnectAsync(config);
+
+//        if (config.Kind != DeviceKind.Scanner) return false;
+
+//        DisconnectScanner();
+
+//        var communication = CreateScannerCommunication(config);
+//        if (communication is null) return false;
+
+//        ActiveScanner = communication;
+//        ActiveScanner.DataReceived += (code, type, func) =>
+//        {
+//            _activeScannerConfig = config;
+//            Scanned?.Invoke(code, type, func);
+//        };
+//        ActiveScanner.Log += (level, text) => DeviceLog?.Invoke(level, text);
+
+//        var ok = await ActiveScanner.ConnectAsync();
+//        if (ok)
+//        {
+//            _activeScannerConfig = config;
+//            _activeScannerConfigId = config.Id;
+//        }
+//        else
+//        {
+//            ActiveScanner.Dispose();
+//            ActiveScanner = null;
+//            _activeScannerConfig = null;
+//            _activeScannerConfigId = null;
+//        }
+
+//        NotifyScannerChanged();
+//        return ok;
+//    }
+
+//    public void DisconnectScanner()
+//    {
+//        ActiveScanner?.Disconnect();
+//        ActiveScanner?.Dispose();
+//        ActiveScanner = null;
+//        _activeScannerConfig = null;
+//        var changed = _activeScannerConfigId is not null;
+//        _activeScannerConfigId = null;
+//        if (changed) NotifyScannerChanged();
+//    }
+
+//    public void DisconnectAll()
+//    {
+//        DisconnectScanner();
+//        Printers.DisconnectAll();
+//    }
+
+//    public void SwitchScannerFunction(ScannerFunctionType function) =>
+//        ActiveScanner?.SwitchScannerFunction(function);
+
+//    private static IScannerCommunication? CreateScannerCommunication(DeviceConfig config) =>
+//        config.ConnectionType switch
+//        {
+//            ScannerConnectionType.Snapi => new ScannerSnapiCommunication(),
+//            ScannerConnectionType.ComPort => new ScannerComCommunication(
+//                config.ComPortName ?? "", config.BaudRate, config.DataMatrixLength, config.SsccLength),
+//            _ => null
+//        };
+
+//    private void Save()
+//    {
+//        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
+//        File.WriteAllText(ConfigPath, JsonSerializer.Serialize(Devices.ToList(), new JsonSerializerOptions { WriteIndented = true }));
+//    }
+//}
+
+
+
+using IKAMark.Utils.Aggregations.Abstractions;
+using IKAMark.Utils.Aggregations.Core;
 using IKAMark.Utils.Aggregations.Models;
 using IKAMark.Utils.Devices.Communications;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
-
 
 namespace IKAMark.Utils.Aggregations.Services;
 
-
 public interface IDeviceService : INotifyPropertyChanged
 {
-    /// <summary>Id устройства, подключённого сейчас (null — ничего не подключено).</summary>
-    Guid? ActiveConfigId { get; }
-
+    Guid? ActiveScannerConfigId { get; }
     ObservableCollection<DeviceConfig> Devices { get; }
+    IPrinterService Printers { get; }
+    IScannerCommunication? ActiveScanner { get; }
 
     void Load();
     void Add(DeviceConfig config);
     void Update(DeviceConfig config);
     void Remove(Guid id);
-
-    /// <summary>
-    /// Подключает при старте первое сканирующее устройство с флагом AutoConnect.
-    /// Вызывать после Load() из UI-потока.
-    /// </summary>
     Task AutoConnectAsync();
 
-    IScannerCommunication? ActiveScanner { get; }
     Task<bool> ConnectAsync(DeviceConfig config);
-    void Disconnect();
+    void DisconnectScanner();
+    void DisconnectAll();
+
     void SwitchScannerFunction(ScannerFunctionType function);
 
-    /// <summary>
-    /// Событие от активного сканера — на него подписывается окно агрегации.
-    /// </summary>
     event Action<string, CodeType, ScannerFunctionType>? Scanned;
-
-    /// <summary>Сообщения от подключений для журнала: (уровень info/warn/error, текст).</summary>
     event Action<string, string>? DeviceLog;
 }
 
-
-public class DeviceService : IDeviceService, INotifyPropertyChanged
+public class DeviceService : IDeviceService
 {
-    private static readonly string ConfigPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "IKAMark", "devices.json");
+    private readonly IDeviceStore _store;
 
-    public ObservableCollection<DeviceConfig> Devices { get; } = new();
-
+    public ObservableCollection<DeviceConfig> Devices => _store.Devices;
     public IScannerCommunication? ActiveScanner { get; private set; }
+    public IPrinterService Printers { get; }
 
-    private Guid? _activeConfigId;
-    public Guid? ActiveConfigId => _activeConfigId;
+    private Guid? _activeScannerConfigId;
+    public Guid? ActiveScannerConfigId => _activeScannerConfigId;
 
     public event Action<string, CodeType, ScannerFunctionType>? Scanned;
     public event Action<string, string>? DeviceLog;
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private DeviceConfig? _activeConfig;
+    private DeviceConfig? _activeScannerConfig;
 
-    /// <summary>Нотификация для UI: список устройств обновляет индикаторы подключения.</summary>
-    private void NotifyActiveChanged()
+    public DeviceService(IDeviceStore store, IPrinterService printerService)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActiveConfigId)));
+        _store = store;
+        Printers = printerService;
     }
 
-    public void Load()
-    {
-        Devices.Clear();
-        if (!File.Exists(ConfigPath)) return;
+    private void NotifyScannerChanged() =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActiveScannerConfigId)));
 
-        var list = JsonSerializer.Deserialize<List<DeviceConfig>>(
-            File.ReadAllText(ConfigPath)) ?? new List<DeviceConfig>();
-        foreach (var d in list) Devices.Add(d);
-    }
+    public void Load() => _store.Load();
 
-    public void Add(DeviceConfig config)
-    {
-        Devices.Add(config);
-        Save();
-    }
+    public void Add(DeviceConfig config) => _store.Upsert(config);
 
-    /// <summary>
-    /// Подключает при старте первое сканирующее устройство с флагом AutoConnect.
-    /// Вызывать после Load(), в UI-потоке — продолжения await вернутся в UI.
-    /// </summary>
-    public async Task AutoConnectAsync()
-    {
-        var candidate = Devices.FirstOrDefault(d =>
-            d.Kind == DeviceKind.Scanner && d.AutoConnect);
-
-        if (candidate is null)
-        {
-            DeviceLog?.Invoke("info", "Автоподключение: нет устройств с флагом «подключать автоматически»");
-            return;
-        }
-
-        DeviceLog?.Invoke("info", $"Автоподключение: {candidate.Name}");
-        await ConnectAsync(candidate);
-    }
-
-
-    public void Update(DeviceConfig config) => Save(); // конфиг — тот же экземпляр из Devices
+    public void Update(DeviceConfig config) => _store.Upsert(config);
 
     public void Remove(Guid id)
     {
         var device = Devices.FirstOrDefault(x => x.Id == id);
         if (device is null) return;
 
-        if (_activeConfig?.Id == id) Disconnect();
+        if (device.Kind == DeviceKind.Scanner && _activeScannerConfig?.Id == id)
+            DisconnectScanner();
+        else if (device.Kind == DeviceKind.Printer)
+            Printers.Disconnect(id);
 
-        Devices.Remove(device);
-        Save();
+        _store.Remove(device);
+    }
+
+    public async Task AutoConnectAsync()
+    {
+        foreach (var d in Devices.Where(x => x.AutoConnect))
+            await ConnectAsync(d);
     }
 
     public async Task<bool> ConnectAsync(DeviceConfig config)
     {
-        Disconnect();
+        if (config.Kind == DeviceKind.Printer)
+            return await Printers.ConnectAsync(config);
 
-        // Принтеры и камеры пока не поддерживаются: конфиг сохранён, подключения нет
-        if (config.Kind != DeviceKind.Scanner)
-        {
-            DeviceLog?.Invoke("warn",
-                $"{config.Name}: тип «{config.Kind}» пока не поддерживается — " +
-                "устройство сохранено, подключение появится позже");
-            return false;
-        }
+        if (config.Kind != DeviceKind.Scanner) return false;
 
-        var communication = CreateCommunication(config);
-        if (communication is null)
-        {
-            DeviceLog?.Invoke("error", $"Не удалось создать подключение для «{config.Name}»");
-            return false;
-        }
+        DisconnectScanner();
+
+        var communication = CreateScannerCommunication(config);
+        if (communication is null) return false;
 
         ActiveScanner = communication;
-
         ActiveScanner.DataReceived += (code, type, func) =>
         {
-            _activeConfig = config;
+            _activeScannerConfig = config;
             Scanned?.Invoke(code, type, func);
         };
         ActiveScanner.Log += (level, text) => DeviceLog?.Invoke(level, text);
 
         var ok = await ActiveScanner.ConnectAsync();
-
         if (ok)
         {
-            _activeConfig = config;
-            _activeConfigId = config.Id;
+            _activeScannerConfig = config;
+            _activeScannerConfigId = config.Id;
         }
         else
         {
-            // Подключение не удалось — гасим всё, чтобы не оставлять полуживого сканера
             ActiveScanner.Dispose();
             ActiveScanner = null;
-            _activeConfig = null;
-            _activeConfigId = null;
+            _activeScannerConfig = null;
+            _activeScannerConfigId = null;
         }
 
-        NotifyActiveChanged();
+        NotifyScannerChanged();
         return ok;
     }
 
-    public void Disconnect()
+    public void DisconnectScanner()
     {
         ActiveScanner?.Disconnect();
         ActiveScanner?.Dispose();
         ActiveScanner = null;
-        _activeConfig = null;
+        _activeScannerConfig = null;
+        var changed = _activeScannerConfigId is not null;
+        _activeScannerConfigId = null;
+        if (changed) NotifyScannerChanged();
+    }
 
-        var changed = _activeConfigId is not null;
-        _activeConfigId = null;
-
-        if (changed) NotifyActiveChanged();
+    public void DisconnectAll()
+    {
+        DisconnectScanner();
+        Printers.DisconnectAll();
     }
 
     public void SwitchScannerFunction(ScannerFunctionType function) =>
         ActiveScanner?.SwitchScannerFunction(function);
 
-    private static IScannerCommunication? CreateCommunication(DeviceConfig config) =>
-        config.Kind switch
+    private static IScannerCommunication? CreateScannerCommunication(DeviceConfig config) =>
+        config.ConnectionType switch
         {
-            DeviceKind.Scanner => config.ConnectionType switch
-            {
-                ScannerConnectionType.Snapi => new ScannerSnapiCommunication(),
-                ScannerConnectionType.ComPort => new ScannerComCommunication(
-                    config.ComPortName ?? "",
-                    config.BaudRate,
-                    config.DataMatrixLength,
-                    config.SsccLength),
-                _ => null
-            },
-            // Принтеры и камеры — заглушки: сохраняем конфиг, подключение пока недоступно
-            DeviceKind.Printer => null,
-            DeviceKind.Camera => null,
+            ScannerConnectionType.Snapi => new ScannerSnapiCommunication(),
+            ScannerConnectionType.ComPort => new ScannerComCommunication(
+                config.ComPortName ?? "", config.BaudRate, config.DataMatrixLength, config.SsccLength),
             _ => null
         };
-
-    private void Save()
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath)!);
-        File.WriteAllText(ConfigPath, JsonSerializer.Serialize(
-            Devices.ToList(),
-            new JsonSerializerOptions { WriteIndented = true }));
-    }
 }

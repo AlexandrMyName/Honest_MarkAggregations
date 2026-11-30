@@ -1,13 +1,12 @@
-﻿
+﻿using IKAMark.Utils.Aggregations.Abstractions;
+using IKAMark.Utils.Aggregations.Core;
+using IKAMark.Utils.Aggregations.Services;
+using ReactiveUI;
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reactive;
 using System.Threading.Tasks;
-using System.Windows.Input;
-using IKAMark.Utils.Aggregations.Core;
-using IKAMark.Utils.Aggregations.Services;
-using ReactiveUI;
 
 namespace IKAMark.Utils.Aggregations.ViewModels;
 
@@ -29,113 +28,111 @@ public class DevicesViewModel : ViewModelBase
     public ReactiveCommand<Unit, Unit> AddCommand { get; }
     public ReactiveCommand<Unit, Unit> EditCommand { get; }
     public ReactiveCommand<Unit, Unit> DisconnectCommand { get; }
-
-    // Команды строк принимают строку параметром — выделение для них не нужно
     public ReactiveCommand<DeviceRow?, Unit> ConnectCommand { get; }
     public ReactiveCommand<DeviceRow?, Unit> RemoveCommand { get; }
 
-    public DevicesViewModel(
-        IDeviceService devices,
-        IDeviceEditor editor,
-        ILogService log,
-        INavigationService navigation) : base(navigation)
+    public DevicesViewModel(IDeviceService devices, IDeviceEditor editor, ILogService log, INavigationService navigation)
+        : base(navigation)
     {
         _devices = devices;
         _editor = editor;
         _log = log;
 
-        AddCommand = ReactiveCommand.Create(Add);
+        AddCommand = ReactiveCommand.CreateFromTask(AddAsync);
         EditCommand = ReactiveCommand.CreateFromTask(EditAsync);
         DisconnectCommand = ReactiveCommand.Create(DisconnectAll);
-
         ConnectCommand = ReactiveCommand.CreateFromTask<DeviceRow?>(ConnectRowAsync);
         RemoveCommand = ReactiveCommand.Create<DeviceRow?>(RemoveRow);
 
         ReloadRows();
 
-        // Реакция на события сервиса: подключение/отключение обновляет индикаторы
+        // Сканер меняет статус через ActiveScannerConfigId
         _devices.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(IDeviceService.ActiveConfigId))
+            if (e.PropertyName == nameof(IDeviceService.ActiveScannerConfigId))
                 Refresh();
         };
+
+        // Принтеры меняют статус через свой PropertyChanged
+        _devices.Printers.PropertyChanged += (_, _) => Refresh();
     }
 
     private void ReloadRows()
     {
         Rows.Clear();
-        foreach (var config in _devices.Devices)
-            Rows.Add(new DeviceRow(config));
+        foreach (var config in _devices.Devices) Rows.Add(new DeviceRow(config));
         Refresh();
     }
 
     private void Refresh()
     {
         foreach (var row in Rows)
-            row.IsConnected = _devices.ActiveConfigId == row.Config.Id;
+            row.IsConnected = IsDeviceConnected(row.Config);
     }
 
-    private void Add()
+    /// <summary>
+    /// Статус подключения зависит от типа устройства:
+    /// сканер — один активный (ActiveScannerConfigId),
+    /// принтер — каждый подключается независимо (Printers.IsConnected).
+    /// </summary>
+    private bool IsDeviceConnected(DeviceConfig config)
     {
-        var editTask = _editor.EditAsync(null);
-        editTask.ContinueWith(t =>
+        return config.Kind switch
         {
-            if (t.Status != TaskStatus.RanToCompletion || t.Result is null) return;
-
-            _devices.Add(t.Result);
-            ReloadRows();    
-            _log.Info($"Добавлено устройство: {t.Result.Name} ({t.Result.ConnectionType})");
-        }, TaskScheduler.FromCurrentSynchronizationContext());
+            DeviceKind.Scanner => _devices.ActiveScannerConfigId == config.Id,
+            DeviceKind.Printer => _devices.Printers.IsConnected(config.Id),
+            _ => false
+        };
     }
 
+    private async Task AddAsync()
+    {
+        var result = await _editor.EditAsync(null);
+        if (result is null) return;
+
+        _devices.Add(result);
+        ReloadRows();
+        _log.Info($"Добавлено устройство: {result.Name}");
+    }
 
     private async Task EditAsync()
     {
         if (SelectedRow is null) return;
-
         var edited = await _editor.EditAsync(SelectedRow.Config);
         if (edited is null) return;
-
         _devices.Update(edited);
-        _log.Info($"Изменено устройство: {edited.Name}");
         ReloadRows();
     }
 
     private void RemoveRow(DeviceRow? row)
     {
         if (row is null) return;
-
         _devices.Remove(row.Config.Id);
-        _log.Info($"Устройство удалено: {row.Config.Name}");
         ReloadRows();
     }
 
     private async Task ConnectRowAsync(DeviceRow? row)
     {
         if (row is null) return;
-
         var ok = await _devices.ConnectAsync(row.Config);
-        if (ok)
-            _log.Info($"Сканер подключен: {row.Config.Name}");
-        else
-            _log.Warn($"Сканер не подключился: {row.Config.Name} — смотрите журнал");
-
+        if (ok) _log.Info($"Подключено: {row.Config.Name}");
+        else _log.Warn($"Ошибка подключения: {row.Config.Name}");
         Refresh();
     }
 
     private void DisconnectAll()
     {
-        _devices.Disconnect();
+        // Отключает и сканер, и все принтеры — но НЕ трогает устройства других типов по одному
+        _devices.DisconnectAll();
         Refresh();
     }
 }
 
-
 public class DeviceRow : INotifyPropertyChanged
 {
     public DeviceConfig Config { get; }
-
     public string Name => Config.Name;
+
     public string KindText => Config.Kind switch
     {
         DeviceKind.Scanner => "Сканер",
@@ -143,10 +140,28 @@ public class DeviceRow : INotifyPropertyChanged
         DeviceKind.Camera => "Камера",
         _ => "—"
     };
-    public string ConnectionText => Config.ConnectionType switch
+
+    public string ConnectionText => Config.Kind switch
+    {
+        DeviceKind.Printer => PrinterConnectionText(),
+        DeviceKind.Scanner => ScannerConnectionText(),
+        _ => "—"
+    };
+
+    private string PrinterConnectionText() => Config.PrinterType switch
+    {
+        PrinterConnectionType.TcpIp => $"TCP/IP {Config.IpAddress}:{Config.Port}",
+        PrinterConnectionType.GodexDriver => $"Godex: {Config.PrinterName}",
+        PrinterConnectionType.ZebraDriver => $"Zebra: {Config.PrinterName}",
+        PrinterConnectionType.WindowsRaw => $"Windows RAW: {Config.PrinterName}",
+        _ => "—"
+    };
+
+    private string ScannerConnectionText() => Config.ConnectionType switch
     {
         ScannerConnectionType.Snapi => "USB (SNAPI)",
         ScannerConnectionType.ComPort => $"COM ({Config.ComPortName})",
+        ScannerConnectionType.TcpIp => $"TCP/IP {Config.IpAddress}:{Config.Port}",
         _ => "—"
     };
 
@@ -163,6 +178,5 @@ public class DeviceRow : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-
     public DeviceRow(DeviceConfig config) => Config = config;
 }

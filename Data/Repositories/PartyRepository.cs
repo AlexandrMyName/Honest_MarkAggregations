@@ -1,11 +1,12 @@
 ﻿using IKAMark.Utils.Aggregations.Models;
+using IKAMark.Utils.Aggregations.Models.Aggregations;
 using IKAMark.Utils.Aggregations.Services;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using System.Linq;
 using System;
-using IKAMark.Utils.Aggregations.Models.Aggregations;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 
 namespace IKAMark.Utils.Aggregations.Data.Repositories;
@@ -16,7 +17,7 @@ public interface IPartyRepository
     Task<Party> AddAsync(Party party);
 
     Task<bool> DeleteAsync(long id);
-
+    Task UpdateAsync(Party party, CancellationToken ct = default);
     Task<IReadOnlyList<Party>> GetAllAsync(string? filter = null);
 }
 
@@ -26,7 +27,12 @@ public class PartyRepository : IPartyRepository
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
 
     public PartyRepository(IDbContextFactory<AppDbContext> dbFactory) => _dbFactory = dbFactory;
-
+    public async Task UpdateAsync(Party party, CancellationToken ct = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        db.Parties.Update(party);
+        await db.SaveChangesAsync(ct);
+    }
     public async Task<bool> DeleteAsync(long id)
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
@@ -63,6 +69,7 @@ public class PartyRepository : IPartyRepository
         }
         catch(Exception ex)
         {
+            Console.Error.WriteLine($"PartyRepository.AddAsync: {ex.Message}");
             return null;
         } 
     }

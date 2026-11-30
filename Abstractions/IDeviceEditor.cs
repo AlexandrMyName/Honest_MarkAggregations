@@ -2,6 +2,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
+using IKAMark.Utils.Aggregations.Abstractions;
 using IKAMark.Utils.Aggregations.Core;
 using IKAMark.Utils.Aggregations.Views;
 using System;
@@ -16,6 +17,13 @@ public interface IDeviceEditor
 
 public class DeviceEditor : IDeviceEditor
 {
+    private readonly IPrinterService _printerService;
+
+    public DeviceEditor(IPrinterService printerService)
+    {
+        _printerService = printerService;
+    }
+
     public Task<DeviceConfig?> EditAsync(DeviceConfig? initial)
     {
         var tcs = new TaskCompletionSource<DeviceConfig?>();
@@ -28,9 +36,9 @@ public class DeviceEditor : IDeviceEditor
                     as IClassicDesktopStyleApplicationLifetime)?.MainWindow
                     ?? throw new InvalidOperationException("Главное окно недоступно");
 
-                var window = new DeviceEditWindow(initial);
-                await window.ShowDialog(owner);      // ← ждём закрытия окна
-                tcs.SetResult(window.Result);        // ← и только теперь читаем результат
+                var window = new DeviceEditWindow(_printerService, initial);
+                await window.ShowDialog(owner);
+                tcs.SetResult(window.Result);
             }
             catch (Exception ex)
             {

@@ -116,5 +116,33 @@
             <Setter Property="IsVisible" Value="False"/>
         </Style>
 
+
+<Style Selector="Button.primary">
+    <Setter Property="Background" Value="#1E293B"/>
+    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Padding" Value="14,7"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="CornerRadius" Value="6"/>
+</Style>
+<Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#334155"/>
+</Style>
+
+<Style Selector="Button.secondary">
+    <Setter Property="Background" Value="#FFFFFF"/>
+    <Setter Property="Foreground" Value="#1E293B"/>
+    <Setter Property="BorderBrush" Value="#CBD5E1"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="14,7"/>
+    <Setter Property="MinHeight" Value="34"/>
+    <Setter Property="CornerRadius" Value="6"/>
+</Style>
+<Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#F1F5F9"/>
+</Style>
+
+
+
+
     </Application.Styles>
 </Application>

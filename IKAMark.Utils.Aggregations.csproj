@@ -8,6 +8,7 @@
 		<AvaloniaVersion>11.2.5</AvaloniaVersion>
 		<!-- Вложенная библиотека: исключаем её исходники и obj из компиляции основного проекта -->
 		<DefaultItemExcludes>$(DefaultItemExcludes);rabbit.lib\**</DefaultItemExcludes>
+		<Platforms>AnyCPU;x86</Platforms>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -24,8 +25,17 @@
 	    <Isolated>false</Isolated>
 	    <EmbedInteropTypes>true</EmbedInteropTypes>
 	  </COMReference>
+	  <COMReference Include="GoDEXATLLib">
+	    <WrapperTool>tlbimp</WrapperTool>
+	    <VersionMinor>0</VersionMinor>
+	    <VersionMajor>1</VersionMajor>
+	    <Guid>7a246c5a-ab5c-4178-bf2b-fdc8b0889643</Guid>
+	    <Lcid>0</Lcid>
+	    <Isolated>false</Isolated>
+	    <EmbedInteropTypes>true</EmbedInteropTypes>
+	  </COMReference>
 	</ItemGroup>
-
+	
 	<!-- Файлы, копируемые в выходную папку -->
 	<ItemGroup>
 		<None Update="appsettings.json">
@@ -70,6 +80,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\IKAMark.Utils.Generations\IKAMark.Utils.Generations.csproj" />
 		<ProjectReference Include="rabbit.lib\rabbit.lib.csproj" />
 	</ItemGroup>
 

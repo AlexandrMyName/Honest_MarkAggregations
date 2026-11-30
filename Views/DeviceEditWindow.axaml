@@ -2,80 +2,109 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="420"
+        mc:Ignorable="d" d:DesignWidth="480"
         x:Class="IKAMark.Utils.Aggregations.Views.DeviceEditWindow"
-        Title="Устройство"
-        Width="420" SizeToContent="Height"
-        CanResize="False"
-        WindowStartupLocation="CenterOwner"
-        Background="#F8FAFC">
+        Title="Устройство" Width="480" SizeToContent="Height"
+        CanResize="False" WindowStartupLocation="CenterOwner" Background="#F8FAFC">
 
     <Grid RowDefinitions="Auto, Auto, Auto">
-
-        <!-- Тёмная шапка -->
         <Border Grid.Row="0" Background="#1E293B" Padding="20,14">
-            <TextBlock x:Name="TitleText" Text="Новое устройство" FontSize="16" FontWeight="SemiBold" Foreground="White"/>
+            <TextBlock x:Name="TitleText" Text="Устройство" FontSize="16" FontWeight="SemiBold" Foreground="White"/>
         </Border>
 
-        <!-- Поля -->
         <StackPanel Grid.Row="1" Margin="20,18" Spacing="14">
-
             <StackPanel Spacing="4">
                 <TextBlock Text="Название" FontSize="12" Foreground="#64748B"/>
-                <TextBox x:Name="NameBox" Watermark="Например: Сканер на столе №1"
-                         Height="36" CornerRadius="6"/>
+                <TextBox x:Name="NameBox" Watermark="Например: Принтер №1" Height="36" CornerRadius="6"/>
             </StackPanel>
 
             <StackPanel Spacing="4">
                 <TextBlock Text="Тип устройства" FontSize="12" Foreground="#64748B"/>
-                <ComboBox x:Name="KindBox" SelectedIndex="0" HorizontalAlignment="Stretch" Height="36" CornerRadius="6">
+                <ComboBox x:Name="KindBox" SelectedIndex="0" HorizontalAlignment="Stretch" Height="36" CornerRadius="6" SelectionChanged="OnKindChanged">
                     <ComboBoxItem Content="Сканер"/>
                     <ComboBoxItem Content="Принтер"/>
                     <ComboBoxItem Content="Камера"/>
                 </ComboBox>
             </StackPanel>
 
-            <StackPanel Spacing="4">
+            <!-- Панель сканера -->
+            <StackPanel x:Name="ScannerPanel" Spacing="4">
                 <TextBlock Text="Способ подключения" FontSize="12" Foreground="#64748B"/>
-                <ComboBox x:Name="ConnectionBox" SelectionChanged="OnConnectionChanged"
-                          HorizontalAlignment="Stretch" Height="36" CornerRadius="6">
+                <ComboBox x:Name="ConnectionBox" SelectionChanged="OnConnectionChanged" HorizontalAlignment="Stretch" Height="36" CornerRadius="6">
                     <ComboBoxItem Content="USB (SNAPI / Zebra CoreScanner)"/>
                     <ComboBoxItem Content="COM-порт"/>
                 </ComboBox>
-            </StackPanel>
 
-            <CheckBox x:Name="AutoConnectBox" Content="Подключать автоматически при запуске"
-                      IsChecked="True" Margin="0,4,0,0"/>
-
-            <StackPanel x:Name="ComPanel" IsVisible="False" Spacing="8" Margin="0,4,0,0">
-                <Grid ColumnDefinitions="*, Auto">
+                <StackPanel x:Name="ComPanel" IsVisible="False" Spacing="8" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="COM-порт" FontSize="12" Foreground="#64748B"/>
+                            <ComboBox x:Name="PortBox" HorizontalAlignment="Stretch" Height="36" CornerRadius="6"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="⟳" Height="36" Width="36" CornerRadius="6" VerticalAlignment="Bottom" Margin="8,0,0,0" Click="OnRefreshPorts"/>
+                    </Grid>
                     <StackPanel Spacing="4">
-                        <TextBlock Text="COM-порт" FontSize="12" Foreground="#64748B"/>
-                        <ComboBox x:Name="PortBox" HorizontalAlignment="Stretch" Height="36" CornerRadius="6"/>
+                        <TextBlock Text="Скорость" FontSize="12" Foreground="#64748B"/>
+                        <TextBox x:Name="BaudBox" Text="9600" Height="36" CornerRadius="6"/>
                     </StackPanel>
-                    <Button Grid.Column="1" Content="⟳" Height="36" Width="36" CornerRadius="6"
-                            VerticalAlignment="Bottom" Margin="8,0,0,0"
-                            Click="OnRefreshPorts"/>
-                </Grid>
-
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Скорость порта" FontSize="12" Foreground="#64748B"/>
-                    <TextBox x:Name="BaudBox" Text="9600" Height="36" CornerRadius="6"/>
                 </StackPanel>
             </StackPanel>
+
+            <!-- Панель принтера -->
+            <StackPanel x:Name="PrinterPanel" IsVisible="False" Spacing="4">
+                <TextBlock Text="Тип подключения принтера" FontSize="12" Foreground="#64748B"/>
+                <ComboBox x:Name="PrinterTypeBox" SelectionChanged="OnPrinterTypeChanged" HorizontalAlignment="Stretch" Height="36" CornerRadius="6">
+                    <ComboBoxItem Content="TCP/IP (сетевой)"/>
+                    <ComboBoxItem Content="Godex (драйвер Windows)"/>
+                    <ComboBoxItem Content="Zebra (драйвер Windows)"/>
+                    <ComboBoxItem Content="Windows RAW (TCS, USB)"/>
+                </ComboBox>
+
+                <!-- TCP/IP -->
+                <StackPanel x:Name="TcpPanel" IsVisible="True" Spacing="4" Margin="0,8,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="IP-адрес" FontSize="12" Foreground="#64748B"/>
+                        <TextBox x:Name="IpBox" Text="192.168.1.100" Height="36" CornerRadius="6"/>
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Порт" FontSize="12" Foreground="#64748B"/>
+                        <TextBox x:Name="TcpPortBox" Text="9100" Height="36" CornerRadius="6"/>
+                    </StackPanel>
+                </StackPanel>
+
+              <!-- Драйвер Windows -->
+<StackPanel x:Name="DriverPanel" IsVisible="False" Spacing="4" Margin="0,8,0,0">
+    <StackPanel Spacing="4">
+        <TextBlock Text="Имя принтера в системе" FontSize="12" Foreground="#64748B"/>
+        <Grid ColumnDefinitions="*, Auto">
+            <ComboBox x:Name="PrinterNameBox"
+                      HorizontalAlignment="Stretch" Height="36" CornerRadius="6"/>
+            <Button Grid.Column="1" Content="⟳" Height="36" Width="36" CornerRadius="6"
+                    VerticalAlignment="Bottom" Margin="8,0,0,0" Click="OnRefreshPrinters"
+                    ToolTip.Tip="Обновить список принтеров"/>
+        </Grid>
+    </StackPanel>
+
+    <!-- Шаблон -->
+    <StackPanel Spacing="4" Margin="0,10,0,0">
+        <Grid ColumnDefinitions="*, Auto">
+            <TextBlock Text="Шаблон этикетки" FontSize="12" Foreground="#64748B" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Content="💾 Сохранить как..." Height="28" Padding="10,0" FontSize="11" Click="OnSaveTemplate"/>
+        </Grid>
+        <TextBlock Text="Плейсхолдеры: _code_, _first_, _second_, _date_" FontSize="10" Foreground="#94A3B8" Margin="0,4,0,0"/>
+        <TextBox x:Name="TemplateBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="100" MaxHeight="180" CornerRadius="6" FontFamily="Consolas" FontSize="12"/>
+    </StackPanel>
+</StackPanel>
+
+            </StackPanel>
+
+            <CheckBox x:Name="AutoConnectBox" Content="Подключать автоматически" IsChecked="True" Margin="0,4,0,0"/>
         </StackPanel>
 
-        <!-- Кнопки: растянуты, с явным оформлением -->
         <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="20,14">
             <Grid ColumnDefinitions="*,*">
-                <Button Click="OnSave" Content="Сохранить"
-                        Height="38" CornerRadius="6"
-                        Background="#4F46E5" Foreground="White"
-                        HorizontalAlignment="Stretch"/>
-                <Button Grid.Column="1" Click="OnCancel" Content="Отмена"
-                        Height="38" CornerRadius="6" Margin="10,0,0,0"
-                        Background="#FFFFFF" Foreground="#1E293B" BorderBrush="#CBD5E1"
-                        HorizontalAlignment="Stretch"/>
+                <Button Click="OnSave" Content="Сохранить" Height="38" CornerRadius="6" Background="#4F46E5" Foreground="White" HorizontalAlignment="Stretch"/>
+                <Button Grid.Column="1" Click="OnCancel" Content="Отмена" Height="38" CornerRadius="6" Margin="10,0,0,0" Background="#FFFFFF" Foreground="#1E293B" BorderBrush="#CBD5E1" HorizontalAlignment="Stretch"/>
             </Grid>
         </Border>
     </Grid>
