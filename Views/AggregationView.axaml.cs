@@ -13,7 +13,7 @@ public partial class AggregationView : UserControl
 
         DataContextChanged += async (_, _) =>
         {
-            if (DataContext is AggregationViewModel vm)
+            if (DataContext is AggregationViewModel vm) 
                 await vm.LoadAsync(); // партии и черновик — после привязки контекста
         };
     }

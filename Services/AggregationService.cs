@@ -52,8 +52,7 @@ public interface IAggregationService : INotifyPropertyChanged
     Task<Aggregation?> GetLastClosedAggregationAsync(string partyId);
 
     /// Приостановить набор: короб остаётся в статусе Meeting, партия отпускается 
-    Task PauseCurrentAsync();
-
+    Task PauseCurrentAsync(); 
     Task<Party?> CreatePartyAsync(string name, string cisesType, string gtin);
     Task<ScanResult> HandleScanAsync(string code);
     Task<ScanResult> CloseCurrentAsync();
@@ -61,9 +60,7 @@ public interface IAggregationService : INotifyPropertyChanged
     /// Код короба текущего агрегата: резервирует свободный SSCC при первом
     /// обращении и дальше всегда возвращает тот же — печать и закрытие
     /// используют один и тот же код 
-    Task<string?> GetFreeSSCCAndSetToParty(AggregationType type, string partyId);
-
-
+    Task<(string?, bool)> GetFreeSSCCAndSetToParty(AggregationType type, string partyId); 
     Task<SSCC?> GetSSCCByCodeAsync(string code);
 
 }
@@ -153,20 +150,23 @@ public class AggregationService : IAggregationService
     /// Код короба текущего агрегата. Резерв идёт один раз: если у короба
     /// уже есть SSCC — возвращаем его, печатать и сохранять будет нечего нового.
     /// </summary>
-    public async Task<string?> GetFreeSSCCAndSetToParty(AggregationType type, string partyId)
+    public async Task<(string?, bool)> GetFreeSSCCAndSetToParty(AggregationType type, string partyId)
     {
-        if (_currentParty is null) return null;
+        if (_currentParty is null) return (null, false);
 
         var meeting = await FindMeetingAsync(_currentParty.Id.ToString());
         if (!string.IsNullOrEmpty(meeting?.Code))
-            return meeting.Code; // код уже назначен коробу — он же напечатан
-
+        {   
+            
+            return (meeting.Code, true); // код уже назначен коробу — он же напечатан
+        }
+        
         var availableCount = await _ssccs.CountFreeAsync(type);
-        if (availableCount == 0) return null;
+        if (availableCount == 0) return (null, false);
 
         var reserved = await _ssccs.ReserveAsync(partyId, type, count: 1);
         var code = reserved.FirstOrDefault()?.Code;
-        if (code is null) return null;
+        if (code is null) return (code, false); 
 
         // назначаем SSCC коробу: с этого момента печать, подтверждение и закрытие — один код
         if (meeting is not null)
@@ -175,7 +175,7 @@ public class AggregationService : IAggregationService
             await _aggregations.SaveAsync(meeting);
         }
 
-        return code;
+        return (code, false);
     }
 
     public async Task LoadAsync()

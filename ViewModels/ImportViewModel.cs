@@ -20,6 +20,7 @@ using System.Windows.Input;
 
 namespace IKAMark.Utils.Aggregations.ViewModels;
 
+
 public class ImportViewModel : ViewModelBase
 {
 
@@ -44,9 +45,9 @@ public class ImportViewModel : ViewModelBase
         // Канал для CanExecute: стартуем с «можно»
         var canExecute = new BehaviorSubject<bool>(true);
 
-        SelectFilesCommand = ReactiveCommand.CreateFromTask(SelectFilesAsync, canExecute);
+        SelectFilesCommand = ReactiveCommand.CreateFromTask(          SelectFilesAsync, canExecute);
         SendToHonestSignCommand = ReactiveCommand.CreateFromTask(SendToHonestSignAsync, canExecute);
-        RefreshCommand = ReactiveCommand.CreateFromTask(() => RefreshPartiesAsync(), canExecute);
+        RefreshCommand = ReactiveCommand.CreateFromTask(()    => RefreshPartiesAsync(), canExecute);
 
         var busy = Observable.Merge(
             SelectFilesCommand.IsExecuting,
@@ -132,6 +133,7 @@ public class ImportViewModel : ViewModelBase
         RefreshPartyDetails();
     }
 
+
     private async Task DeletePartyAsync()
     {
         var row = SelectedPartyRow;
@@ -151,7 +153,9 @@ public class ImportViewModel : ViewModelBase
         }
     }
 
+
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
+
 
     private async Task RefreshPartiesAsync()
     {
@@ -199,6 +203,7 @@ public class ImportViewModel : ViewModelBase
         }
     }
 
+
     private async Task SelectFilesAsync()
     {
         var files = await _dialogs.PickTextFilesAsync();
@@ -218,14 +223,14 @@ public class ImportViewModel : ViewModelBase
         foreach (var file in files)
         {
             var fileName = Path.GetFileName(file.Path.LocalPath);
-            if (!fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
-            {
+            if (!fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)){
                 _log.Warn($"Пропущено: {fileName} (неверный тип файла)");
                 continue;
             }
 
             try
             {
+
                 // Читаем весь файл в память и определяем кодировку:
                 // UTF-16 (BOM или нулевые байты) — частый формат выгрузок из 1С и Windows-программ
                 await using var stream = await file.OpenReadAsync();
@@ -242,8 +247,7 @@ public class ImportViewModel : ViewModelBase
                     encoding = new UTF8Encoding(false);          // UTF-8 с BOM — читаем без него
                 else if (bytes.Take(20).Count(b => b == 0) > 5)
                     encoding = Encoding.Unicode;                 // UTF-16 без BOM (нули через символ)
-                else
-                    encoding = Encoding.UTF8;
+                else encoding = Encoding.UTF8;
 
                 var text = encoding.GetString(bytes);
                 var internalCodes = text
@@ -274,9 +278,9 @@ public class ImportViewModel : ViewModelBase
 
         // Этап 2. Проверка на дубликаты (внутри файлов + против БД)
         HashSet<string> duplicates;
-        try
-        {
-            duplicates = await FindDuplicatesAsync(parsedFiles);
+         
+        try{
+            duplicates = await FindDuplicatesAsync(parsedFiles); 
         }
         catch (Exception ex)
         {
@@ -284,26 +288,28 @@ public class ImportViewModel : ViewModelBase
             return;
         }
 
-        if (duplicates.Count > 0)
-        {
-            var preview = string.Join(", ", duplicates.Take(5));
-            if (duplicates.Count > 5) preview += $" и ещё {duplicates.Count - 5}";
+        // Расформировывание упаковки в БД  
+        // Добавить метод 
 
-            _log.Error($"Загрузка отменена: найдены дубликаты кодов ({duplicates.Count}): {preview}");
-            await _dialogs.ConfirmAsync(
-                "Дубликаты кодов",
-                $"Найдены дубликаты кодов ({duplicates.Count}):\n{preview}\n\nЗагрузка отменена, ничего не изменено.",
-                "Понятно");
-            return;
-        }
+        //if (duplicates.Count > 0)
+        //{
+        //    var preview = string.Join(", ", duplicates.Take(5));
+        //    if (duplicates.Count > 5) preview += $" и ещё {duplicates.Count - 5}";
 
-        // Этап 3. Опрос HonestSign: у каких кодов есть родительская упаковка
+        //    _log.Error($"Загрузка отменена: найдены дубликаты кодов ({duplicates.Count}): {preview}");
+        //    await _dialogs.ConfirmAsync(
+        //        "Дубликаты кодов",
+        //        $"Найдены дубликаты кодов ({duplicates.Count}):\n{preview}\n\nЗагрузка отменена, ничего не изменено.",
+        //        "Понятно");
+        //    return;
+        //}
+
+        // Опрос HonestSign: у каких кодов есть родительская упаковка
+
         var allCodes = parsedFiles.SelectMany(f => f.Codes).Distinct().ToList();
 
         IReadOnlyDictionary<string, string>? parents;
-
-        // var parentAggregationCode = 
-        
+         
         try
         {
             parents = await _honestSign.GetParentCodesAsync(allCodes);
@@ -315,7 +321,11 @@ public class ImportViewModel : ViewModelBase
         }
 
         // null = сервис недоступен: без подтверждения ЧЗ в БД не пишем
-        if (parents is null) return;
+
+        if (parents is null){
+            return;
+        }
+
 
         if (parents.Count > 0)
         {
@@ -344,12 +354,11 @@ public class ImportViewModel : ViewModelBase
 
             _log.Info("HonestSign: родительские упаковки расформированы, продолжаю загрузку");
         }
-        else
-        {
+        else{
             _log.Info($"HonestSign: родительских упаковок не найдено ({allCodes.Count} кодов проверено)");
         }
 
-        // ── Этап 4. Все проверки пройдены: создаём партию и пишем агрегации ──
+        // Этап 4. Все проверки пройдены: создаём партию и пишем агрегации 
         var firstFileName = parsedFiles[0].FileName;
 
         Party party;
@@ -362,8 +371,7 @@ public class ImportViewModel : ViewModelBase
             _log.Error($"Не удалось создать партию: {ex.InnerException?.Message ?? ex.Message}");
             return;
         }
-        catch (Exception ex)
-        {
+        catch (Exception ex){
             _log.Error($"Не удалось создать партию: {ex.Message}");
             return;
         }
@@ -381,7 +389,7 @@ public class ImportViewModel : ViewModelBase
                 // 1. Проверка структуры кода (DataMatrix / КИТУ) — TODO
                 var agg = new Aggregation
                 {
-                    Id = DateTime.UtcNow.Ticks,
+                    //Id = DateTime.UtcNow.Ticks,
                     Code = aggregationCode,
                     DateTimeCreate = DateTime.Now,
                     // TODO: определение типа по содержимому файла

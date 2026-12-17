@@ -21,15 +21,16 @@ public interface IHonestSignApi
     Task<DisbandResponse> DisbandAggregations([Body] DisbandRequest request);
 
     [Post("/cises-info")]
-    Task<List<CisesInfoResultDto>> GetCisesInfo([Body] CisesInfoRequestDto request);
-
+    Task<List<CisesInfoResultDto>> GetCisesInfo([Body] CisesInfoRequestDto request); 
 }
+
 
 public class CheckPartyRequest
 {
     public string PartyId { get; set; } = string.Empty;
     public List<AggregationApiDto> Aggregations { get; set; } = new();
 }
+
 
 public class SendPartyRequest
 {

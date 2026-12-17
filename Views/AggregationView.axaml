@@ -9,6 +9,7 @@
              x:Class="IKAMark.Utils.Aggregations.Views.AggregationView"
              x:DataType="vm:AggregationViewModel">
 
+
     <Border Background="White" Margin="20" BorderBrush="#E2E8F0" BorderThickness="1">
         <Grid>
             <Grid.ColumnDefinitions>
@@ -40,10 +41,10 @@
                 </Grid>
             </Border>
 
-            <!-- ═══ Левая панель: партии ═══ -->
-             <Border Grid.Row="1" Grid.RowSpan="3" Grid.Column="0"
+            <!-- ═══ Левая панель: партии — тянется до низа, скроллится внутри ═══ -->
+            <Border Grid.Row="1" Grid.RowSpan="3" Grid.Column="0"
                     Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,1,0" Padding="14"
-                    IsVisible="{Binding IsScannerMode}"
+                    IsVisible="{Binding IsDeviceMode}"
                     Margin="16,0,0,12">
                 <Grid>
 
@@ -116,58 +117,51 @@
                     </ScrollViewer>
 
                     <!-- ═══ Состояние B: счётчик + управление ═══ -->
-                    <ScrollViewer IsVisible="{Binding IsAggregationActive}"
-                                  VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="12" Margin="0,4">
+                    <ScrollViewer IsVisible="{Binding IsAggregationActive}" VerticalScrollBarVisibility="Auto">
 
-                            <TextBlock Text="{Binding CurrentPartyName}"
-                                       FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+                        <StackPanel Spacing="12" Margin="0,4"> 
+
+                            <TextBlock Text="{Binding CurrentPartyName}" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
                             <TextBlock Text="{Binding ScannerStatus}" FontSize="12" Foreground="#64748B"/>
 
                             <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center">
-                                <RadioButton GroupName="ScanMode" Content="➕ Добавление"
-                                             IsChecked="{Binding IsAddMode}"/>
-                                <RadioButton GroupName="ScanMode" Content="➖ Удаление"
-                                             IsChecked="{Binding IsRemoveMode}"/>
+                                <RadioButton GroupName="ScanMode" Content="➕ Добавление" IsChecked="{Binding IsAddMode}"/>
+                                <RadioButton GroupName="ScanMode" Content="➖ Удаление" IsChecked="{Binding IsRemoveMode}"/>
                             </StackPanel>
 
                             <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" Padding="16,12">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                                    <TextBlock Text="{Binding ScannedCount}"
-                                               FontSize="64" FontWeight="Bold" Foreground="#4F46E5"
-                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ScannedCount}" FontSize="64" FontWeight="Bold" Foreground="#4F46E5" VerticalAlignment="Center"/>
                                     <TextBlock VerticalAlignment="Bottom" Margin="0,0,0,14">
                                         <Run Text="/ " FontSize="22" Foreground="#94A3B8"/>
                                         <Run Text="{Binding MaxCodes}" FontSize="22" Foreground="#94A3B8"/>
                                     </TextBlock>
                                 </StackPanel>
-                            </Border>
+                            </Border> 
+                             
+                            <ProgressBar Minimum="0" Maximum="{Binding MaxCodes}" Value="{Binding ScannedCount}" Height="8" Margin="0,4"/> 
 
-                            <ProgressBar Minimum="0" Maximum="{Binding MaxCodes}" Value="{Binding ScannedCount}"
-                                         Height="8" Margin="0,4"/>
+                            <TextBlock Text="{Binding ClosedAggregationsCount, StringFormat='Собрано коробов в партии: {0}'}" FontSize="13" Foreground="#475569" HorizontalAlignment="Center"/>
 
-                            <TextBlock Text="{Binding ClosedAggregationsCount, StringFormat='Собрано коробов в партии: {0}'}"
-                                       FontSize="13" Foreground="#475569" HorizontalAlignment="Center"/>
-
-                            <Button Content="⏸ Пауза" Classes="secondary"
-                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                    Command="{Binding PauseCommand}"/>
+                            <Button Content="⏸ Пауза" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding PauseCommand}"/>
 
                             <Separator Margin="0,8"/>
+                              
+                            <!-- Количество кодов в ряду -->
+                            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding IsCameraMode}">
+                                <TextBlock Grid.Column="0" Text="Кол-во кодов в ряду"       FontSize="13" Foreground="#475569" VerticalAlignment="Center"/> 
+                                <TextBox   Grid.Column="1" Text="{Binding CodesInRawCount}" Width="120" MinHeight="32" VerticalContentAlignment="Center" CornerRadius="0" />
+                            </Grid> 
 
+                            <!-- Максимум кодов в агрегации --> 
                             <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Grid.Column="0" Text="Максимум кодов" FontSize="13" Foreground="#475569"
-                                           VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="1" Text="{Binding MaxCodes}" Width="120" MinHeight="32"
-                                         VerticalContentAlignment="Center"/>
-                            </Grid>
+                                <TextBlock Grid.Column="0" Text="Максимум кодов"   FontSize="13" Foreground="#475569" VerticalAlignment="Center"/> 
+                                <TextBox Grid.Column="1" Text="{Binding MaxCodes}" Width="120" MinHeight="32" VerticalContentAlignment="Center" CornerRadius="0" />  
+                            </Grid> 
+                            
+                            <Button Content="← К выбору способа" Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding BackToSelectCommand}"/>
 
-                            <Button Content="← К выбору способа" Classes="secondary"
-                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                    Command="{Binding BackToSelectCommand}"/>
-
-                            <Image Source="{Binding CodeImage}" Margin="0,8,0,0"
-                                   HorizontalAlignment="Stretch" Height="200"/>
+                            <Image Source="{Binding CodeImage}" Margin="0,8,0,0" HorizontalAlignment="Stretch" Height="150"/>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -176,7 +170,7 @@
             <!-- ═══ Контент (правая область) ═══ -->
             <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,16,16,12">
 
-                <!-- ─── Режим 1: выбор способа ─── -->
+                <!-- Режим 1: выбор способа -->
                 <StackPanel IsVisible="{Binding IsSelectMode}"
                             VerticalAlignment="Center" HorizontalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="20" HorizontalAlignment="Center">
@@ -211,7 +205,7 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- ─── Режим 2: агрегация сканером ─── -->
+                <!-- Режим 2: агрегация сканером -->
                 <Grid IsVisible="{Binding IsScannerMode}" Margin="10,0,0,0"
                       RowDefinitions="Auto,Auto,*,Auto">
 
@@ -257,7 +251,7 @@
                                         Command="{Binding ExitViewCommand}"/>
                             </Grid>
                         </Border>
-
+                         
                         <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
                                 Padding="16,12" Margin="0,10,0,0">
                             <TextBlock Text="{Binding ClosedAggregationInfo}"
@@ -281,6 +275,93 @@
                                  FontSize="12" Foreground="#334155"
                                  FontFamily="Consolas, monospace"/>
                     </Border>
+                    
+                    <!-- Строка 3: подсказка в простое -->
+                    <StackPanel Grid.Row="3" IsVisible="{Binding IsIdleHint}"
+                                Margin="0,10,0,0" Spacing="6">
+                        <TextBlock Text="Выберите партию слева или создайте новую"
+                                   FontSize="14" Foreground="#94A3B8"/>
+                    </StackPanel>
+                </Grid>
+                 
+                <!-- Режим 3: агрегация камерой -->
+                <Grid IsVisible="{Binding IsCameraMode}" Margin="10,0,0,0"
+                      RowDefinitions="Auto,Auto,*,Auto">
+
+                    <!-- Строка 0: статус — скрыт, пока ждём подтверждение -->
+                    <Border Grid.Row="0" Background="{Binding StatusBackground}" BorderThickness="1"
+                            BorderBrush="#E2E8F0" Padding="16,8"
+                            IsVisible="{Binding IsStatusVisible}">
+                        <TextBlock Text="{Binding StatusText}"
+                                   Foreground="{Binding StatusForeground}" FontSize="13"
+                                   TextWrapping="WrapWithOverflow"/>
+                    </Border>
+
+                    <!-- Строка 1: панель подтверждения закрытия -->
+                    <Border Grid.Row="1" IsVisible="{Binding IsWaitingForConfirm}"
+                            Background="#FFFBEB" BorderBrush="#FCD34D" BorderThickness="1"
+                            Padding="20" Margin="0,10,0,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="⚠️ Требуется подтверждение!" FontSize="18" FontWeight="Bold" Foreground="#B45309"/>
+                            <TextBlock Text="Код короба отправлен на принтер. Наклейте его и отсканируйте сканером для завершения."
+                                       TextWrapping="Wrap" Foreground="#92400E"/>
+                            <TextBlock Text="Отсканируйте напечатанный код короба (SSCC):"
+                                       FontSize="13" Foreground="#92400E"/>
+                            <TextBlock Text="{Binding GeneratedBoxCode}" FontSize="20" FontFamily="Consolas" FontWeight="Bold"
+                                       Foreground="#78350F" TextWrapping="Wrap"/>
+                            <Button Content="🖨️ Перепечатать код" Command="{Binding RePrintCommand}"
+                                    Classes="secondary" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Строка 2: просмотр закрытой партии ИЛИ область камеры -->
+                    <Grid Grid.Row="2" IsVisible="{Binding IsViewMode}" RowDefinitions="Auto,Auto,*" Margin="0,10,0,0"> 
+                        <Border Grid.Row="0" Background="#F0FDF4" BorderBrush="#86EFAC" BorderThickness="1" Padding="16">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ViewPartyName}" FontSize="16" FontWeight="SemiBold" Foreground="#166534"/>
+                                    <TextBlock Text="Партия закрыта — только просмотр, сканирование недоступно" FontSize="12" Foreground="#166534" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                 
+                                <Button Grid.Column="1" Content="К списку партий" Classes="secondary"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ExitViewCommand}"/> 
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
+                                Padding="16,12" Margin="0,10,0,0">
+                            <TextBlock Text="{Binding ClosedAggregationInfo}"
+                                       FontSize="13" Foreground="#334155" LineHeight="22"/>
+                        </Border>
+
+                        <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1"
+                                Padding="6" Margin="0,10,0,0">
+                            <ListBox ItemsSource="{Binding ClosedPartyCodes}"
+                                     BorderThickness="0"
+                                     FontSize="12" Foreground="#334155"
+                                     FontFamily="Consolas, monospace"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Область камеры: будущий видеокадр или заглушка -->
+                    <Border Grid.Row="2" Background="#0F172A" BorderThickness="1"
+                            BorderBrush="#E2E8F0" Margin="0,10,0,0"
+                            IsVisible="{Binding IsAggregationActive}">
+                        <Panel>
+                            <Image Source="{Binding CameraImage}"
+                                   Stretch="Uniform"/>
+
+                            <StackPanel IsVisible="{Binding IsCameraPlaceholder}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                                <TextBlock Text="📷" FontSize="48" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Изображение с камеры появится здесь"
+                                           FontSize="15" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Ручной сканер работает — коды добавляются как обычно"
+                                           FontSize="12" Foreground="#64748B" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Panel>
+                    </Border>
 
                     <!-- Строка 3: подсказка в простое -->
                     <StackPanel Grid.Row="3" IsVisible="{Binding IsIdleHint}"
@@ -289,35 +370,23 @@
                                    FontSize="14" Foreground="#94A3B8"/>
                     </StackPanel>
                 </Grid>
-
-                <!-- ─── Режим 3: камера (заглушка) ─── -->
-                <StackPanel IsVisible="{Binding IsCameraMode}"
-                            VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
-                    <TextBlock Text="📷 Агрегация камерой" FontSize="20" FontWeight="SemiBold"
-                               Foreground="#1E293B" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Подключение камеры появится позже." FontSize="14"
-                               Foreground="#64748B" HorizontalAlignment="Center"/>
-                    <Button Content="← К выбору способа" Classes="secondary"
-                            HorizontalAlignment="Center"
-                            Command="{Binding BackToSelectCommand}"/>
-                </StackPanel>
             </Grid>
 
-            <!-- ═══ Разделитель консоли ═══ -->
+            <!-- Разделитель консоли -->
             <GridSplitter Grid.Row="2" Grid.Column="2"
                           Height="8" Margin="0,0,16,0"
                           HorizontalAlignment="Stretch"
                           VerticalAlignment="Center"
                           Background="#E2E8F0"
-                          IsVisible="{Binding IsScannerMode}"
+                          IsVisible="{Binding IsDeviceMode}"
                           ResizeBehavior="PreviousAndNext"
                           ResizeDirection="Rows"
                           Cursor="SizeNorthSouth"/>
 
-            <!-- ═══ Консоль лога ═══ -->
+            <!-- Консоль лога -->
             <Border Grid.Row="3" Grid.Column="2" Margin="0,0,16,0"
                     Background="#1E293B" Padding="12"
-                    IsVisible="{Binding IsScannerMode}">
+                    IsVisible="{Binding IsDeviceMode}">
                 <Grid RowDefinitions="Auto, *">
                     <Grid Grid.Row="0" Margin="0,0,0,8">
                         <TextBlock Text="Консоль" FontSize="12" FontWeight="SemiBold"

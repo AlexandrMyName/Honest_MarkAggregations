@@ -1,17 +1,20 @@
 ﻿using IKAMark.Utils.Aggregations.Models;
 using IKAMark.Utils.Aggregations.Models.Aggregations;
 using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using System.Threading;
+using System.Linq;
+
 
 namespace IKAMark.Utils.Aggregations.Data.Repositories;
 
+
 public interface IAggregationRepository
 {
-    Task<List<Aggregation>> GetAllAsync(CancellationToken ct = default);
 
+    Task<List<Aggregation>> GetAllAsync(CancellationToken ct = default);
     Task<List<Aggregation>> GetFilteredAsync(
         string? partyId = null,
         AggregationType? type = null,
@@ -27,13 +30,14 @@ public interface IAggregationRepository
     Task<Aggregation?> FindAggregationByCodeAsync(string code, CancellationToken ct = default);
 
     /// <summary>INSERT (Id выдаёт БД) либо точечный UPDATE по существующему Id.</summary>
-    Task SaveAsync(Aggregation aggregation, CancellationToken ct = default);
-
+    Task SaveAsync(Aggregation aggregation, CancellationToken ct = default); 
     Task DeleteAsync(long id, CancellationToken ct = default);
 }
 
+
 public sealed class AggregationRepository(IDbContextFactory<AppDbContext> factory) : IAggregationRepository
 {
+
     public async Task<List<Aggregation>> GetAllAsync(CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
@@ -43,14 +47,15 @@ public sealed class AggregationRepository(IDbContextFactory<AppDbContext> factor
             .ToListAsync(ct);
     }
 
+
     public async Task<List<Aggregation>> GetFilteredAsync(
         string? partyId = null,
         AggregationType? type = null,
         int? minInternalCodesCount = null,
         CancellationToken ct = default)
     {
-        await using var db = await factory.CreateDbContextAsync(ct);
 
+        await using var db = await factory.CreateDbContextAsync(ct);
         IQueryable<Aggregation> query = db.Aggregations.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(partyId))
@@ -64,8 +69,9 @@ public sealed class AggregationRepository(IDbContextFactory<AppDbContext> factor
 
         return await query
             .OrderByDescending(a => a.DateTimeCreate)
-            .ToListAsync(ct);
+            .ToListAsync(ct); 
     }
+
 
     public async Task<Aggregation?> GetByIdAsync(long id, CancellationToken ct = default)
     {
@@ -96,16 +102,14 @@ public sealed class AggregationRepository(IDbContextFactory<AppDbContext> factor
             .FirstOrDefaultAsync(ct);
     }
 
+
     public async Task SaveAsync(Aggregation aggregation, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
 
         if (aggregation.Id > 0)
         {
-            // Существующая строка: точечный UPDATE конкретных колонок.
-            // Никакого db.Update() на detached-объекте (он и ронял 23505/затирал поля),
-            // никакого INSERT с чужим Code, PK не трогаем.
-            await db.Aggregations
+            var updated = await db.Aggregations
                 .Where(a => a.Id == aggregation.Id)
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(a => a.Code, aggregation.Code)
@@ -115,14 +119,18 @@ public sealed class AggregationRepository(IDbContextFactory<AppDbContext> factor
                     .SetProperty(a => a.InternalCodes, aggregation.InternalCodes)
                     .SetProperty(a => a.InternalCodesCount, aggregation.InternalCodesCount)
                     .SetProperty(a => a.PartyId, aggregation.PartyId), ct);
+
+            if (updated == 0)
+                throw new InvalidOperationException(
+                    $"Агрегация Id={aggregation.Id} не найдена — обновлять нечего");
         }
         else
         {
-            // Новая строка: Id отдаём генератору БД (identity) — EF подставит его из RETURNING.
             db.Aggregations.Add(aggregation);
             await db.SaveChangesAsync(ct);
         }
     }
+
 
     public async Task DeleteAsync(long id, CancellationToken ct = default)
     {

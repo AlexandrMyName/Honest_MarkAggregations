@@ -1,20 +1,26 @@
-﻿using IKAMark.Utils.Aggregations.Abstractions;
-using IKAMark.Utils.Aggregations.Data;
+﻿ 
+// using IKAMark.Utils.Aggregations.Core.CameraFunctions;
+ 
 using IKAMark.Utils.Aggregations.Data.Repositories;
-using IKAMark.Utils.Aggregations.Models;
-using IKAMark.Utils.Aggregations.Services;
-using IKAMark.Utils.Aggregations.ViewModels;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using rabbit_lib.Core;
-using Refit;
+using IKAMark.Utils.Aggregations.Abstractions;
+using IKAMark.Utils.Aggregations.ViewModels;
+using IKAMark.Utils.Aggregations.Services;
+using Microsoft.Extensions.Configuration;
+using IKAMark.Utils.Aggregations.Models;
+using IKAMark.Utils.Aggregations.Data;
+using Microsoft.EntityFrameworkCore;
+using rabbit_lib.Core; 
 using System;
+using Refit;
+
 
 namespace IKAMark.Utils.Aggregations;
 
+
 public static class ServiceCollectionExtensions
 {
+
     /// <summary>
     /// Инфраструктура приложения: конфигурация, БД, брокер, репозитории, сервисы.
     /// Экраны сюда не входят — они в AddScreens().
@@ -34,7 +40,7 @@ public static class ServiceCollectionExtensions
         // 1. Конфигурация  
         services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+            .AddJsonFile("appSettings.json", optional: false, reloadOnChange: false)
             .Build());
 
         services.AddSingleton<IAppConfiguration, AppConfiguration>();
@@ -76,6 +82,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDialogService, DialogService>();
 
         // 6.1 Устройства: сканеры (позже принтеры и камеры)  
+        // services.AddSingleton<IGroupCameraAggregationService, Camera_GroupAggregationOfDmFunction>(); // TODO рефакторинг. Групповая функция агрегирования из IKAMark
+        
         services.AddSingleton<IDeviceStore, DeviceConfigStore>();
         services.AddSingleton<ILabelTemplateService, LabelTemplateService>();
         services.AddSingleton<IPrinterService, PrinterService>();
