@@ -1,30 +1,33 @@
-﻿using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Threading;
+﻿using Avalonia.Controls.ApplicationLifetimes; 
 using IKAMark.Utils.Aggregations.ViewModels;
 using IKAMark.Utils.Aggregations.Views;
-using Npgsql;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Avalonia.Threading;
 using System.Net.Sockets;
-using System.Text;
+using Avalonia.Controls;
+using Avalonia;
+using Npgsql;
+using System; 
+ 
+ 
 using System.Threading.Tasks;
+
 
 namespace IKAMark.Utils.Aggregations.Services;
 
+
 public interface IDbErrorService
 {
-    /// <summary>Определяет, является ли исключение ошибкой подключения к БД/сервису.</summary>
+    /// Определяет, является ли исключение ошибкой подключения к БД/сервису 
     bool IsDbConnectionError(Exception ex);
 
-    /// <summary>Показывает окно ошибки, если это ошибка подключения. Иначе — ничего.</summary>
+    ///  Показывает окно ошибки, если это ошибка подключения. Иначе — ничего 
     Task ShowIfDbErrorAsync(Exception ex);
 }
 
+
 public class DbErrorService : IDbErrorService
 {
+
     private readonly INavigationService _navigation;
 
     public DbErrorService(INavigationService navigation)
@@ -44,6 +47,7 @@ public class DbErrorService : IDbErrorService
 
     public async Task ShowIfDbErrorAsync(Exception ex)
     {
+
         if (!IsDbConnectionError(ex)) return;
 
         var message = BuildMessage(ex);
@@ -62,11 +66,13 @@ public class DbErrorService : IDbErrorService
 
     private void OpenSettings()
     {
+
         _navigation.NavigateTo<SettingsViewModel>();
     }
 
     private string BuildMessage(Exception ex)
     {
+
         // Берём корневое исключение — там живой текст причины
         var root = ex;
         while (root.InnerException is not null)
@@ -77,6 +83,7 @@ public class DbErrorService : IDbErrorService
 
     private static Window? GetOwner()
     {
+
         var lifetime = Application.Current?.ApplicationLifetime
             as IClassicDesktopStyleApplicationLifetime;
         return lifetime?.MainWindow;

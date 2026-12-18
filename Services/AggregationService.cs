@@ -246,7 +246,7 @@ public class AggregationService : IAggregationService
         if (IsAggregationActive) return PartySelectResult.Busy;
         return await ActivateAsync(party);
     }
-
+    
     public async Task<Aggregation?> GetLastClosedAggregationAsync(string partyId)
     {
         var aggregations = await _aggregations.GetFilteredAsync(
@@ -277,7 +277,7 @@ public class AggregationService : IAggregationService
 
         var saved = _codes.Count;
 
-        _codes.Clear();
+        _codes      .Clear();
         ScannedCodes.Clear();
         _currentParty = null;
 
@@ -289,6 +289,7 @@ public class AggregationService : IAggregationService
     // Вынести от сюда 
     public async Task<Party?> CreatePartyAsync(string name, string cisesType, string gtin)
     {
+
         name = name.Trim();
         if (string.IsNullOrEmpty(name)) return null;
 
@@ -320,6 +321,7 @@ public class AggregationService : IAggregationService
         return added;
     }
 
+
     public async Task<ScanResult> RemoveCodeAsync(string code)
     {
         code = code?.Trim() ?? "";
@@ -344,8 +346,10 @@ public class AggregationService : IAggregationService
         return new ScanResult(true, $"Удалён: осталось {ScannedCount}/{MaxCodes}");
     }
 
+
     public async Task<ScanResult> HandleScanAsync(string code)
     {
+
         code = code?.Trim() ?? "";
         if (code.Length == 0)
             return new ScanResult(false, "Пустой код");
@@ -449,6 +453,7 @@ public class AggregationService : IAggregationService
         return new ScanResult(true, "Агрегация закрыта", AggregationClosed: true, Sscc: sscc);
     }
 
+
     private async Task RefreshPartyCountsAsync(Party? active = null)
     {
         foreach (var p in Parties)
@@ -478,6 +483,7 @@ public class AggregationService : IAggregationService
         }
     }
 
+
     private async Task<PartySelectResult> ActivateAsync(Party party)
     {
         var meeting = await FindMeetingAsync(party.Id.ToString());
@@ -498,6 +504,7 @@ public class AggregationService : IAggregationService
         _log.Info($"Агрегация начата: партия «{party.Name}», до {MaxCodes} кодов (собрано коробов: {GetClosedAggregationsCount(party.Id.ToString())})");
         return PartySelectResult.Activated;
     }
+
 
     private void RestoreDraft(Party party, Aggregation meeting)
     {

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System;
 using System.Collections.Generic;
+using System; 
 
 
 namespace IKAMark.Utils.Aggregations.Models;
@@ -26,7 +26,7 @@ public class Party
     public long ExpInterval { get; set; } = -1;
 
     public int RequiedDataMatrixCount { get; set; }
-    public int FactDataMatrixCount { get; set; }
+    public int FactDataMatrixCount    { get; set; }
     public string? OrderId { get; set; }
     public Reservation Reserved { get; set; } = default!;
     public PartyStatus Status { get; set; }
@@ -38,24 +38,16 @@ public class Party
     /// Требуемое кол-во кодов коробок
     /// </summary>
     public int? RequiedBoxCount { get; set; }
-    public int? RequiedPalletCount { get; set; }
-
-    public bool IsLinkedParty { get; set; }
-
-    public bool IsReservationProcessing { get; set; }
-
-    public string? StatusReason { get; set; }
-
-    public string? TradeNumber { get; set; }
-
+    public int? RequiedPalletCount { get; set; } 
+    public bool IsLinkedParty     { get; set; } 
+    public bool IsReservationProcessing { get; set; } 
+    public string? StatusReason   { get; set; } 
+    public string? TradeNumber    { get; set; } 
     public int LocalAggregationId { get; set; }
 
     public string? ProductWeight_global { get; set; } = null;
     public string? ProductLength_global { get; set; } = null;
-    public string? ProductValue_global { get; set; } = null;
-
-     
-
+    public string? ProductValue_global { get; set; }  = null; 
 }
 
  

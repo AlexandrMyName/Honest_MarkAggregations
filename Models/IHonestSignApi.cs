@@ -40,6 +40,7 @@ public class SendPartyRequest
     public List<AggregationApiDto> Aggregations { get; set; } = new();
 }
 
+
 public class AggregationApiDto
 {
     public string Code { get; set; } = string.Empty;

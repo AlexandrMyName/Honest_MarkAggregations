@@ -61,17 +61,14 @@
 //    private CameraGroupTrueActionType _trueActionType; 
 //    private List<string> _lastGroupCodes = new();
 //    private CameraGroupTrueStatusType _statusType;
-   
-     
+
 //    private bool _isIgnored_CreationParties;
 //    private bool _lockScannerFunction;
 //    private static bool _showLogMessages;
 //    private static bool _idempotentedQueue;
-    
-
+     
 //    public Camera_GroupAggregationOfDmFunction()
-//    { 
-
+//    {  
 //        //if (!Directory.Exists("AggregationDatas")) Directory.CreateDirectory("AggregationDatas");
 
 //        //if (File.Exists(Path.Combine("AggregationDatas", "IgnoreCreationParties.dll"))) _isIgnored_CreationParties = true;

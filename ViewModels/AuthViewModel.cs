@@ -27,10 +27,11 @@ public class AuthViewModel : ViewModelBase
 
         LoginCommand = ReactiveCommand.CreateFromTask(() => LoginAsync(auth));
     }
+
     public ReactiveCommand<Unit, Unit> LoginCommand { get; }
     private readonly INavigationService _navigation;
     
-    private string _login = string.Empty;
+    private string _login    = string.Empty;
     private string _password = string.Empty;
     private string? _errorText;
     private bool _isBusy;
@@ -92,10 +93,10 @@ public class AuthViewModel : ViewModelBase
 
         try
         {
+
             var ok = await auth.LoginAsync(Login, Password);
 
-            if (!ok)
-            {
+            if (!ok){
                 ErrorText = "Неверный логин или пароль";
                 return;
             }

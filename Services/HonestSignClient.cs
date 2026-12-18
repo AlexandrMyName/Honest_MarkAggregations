@@ -139,8 +139,10 @@ public class HonestSignClient : IHonestSignClient
 
     public async Task<IReadOnlyDictionary<string, string>?> GetParentCodesAsync(IReadOnlyCollection<string> codes)
     {
+
         try
         {
+
             var response = await _api.GetParentCodes(new ParentCodesRequest { Codes = codes.ToList() });
             _log.Info($"HonestSign: проверено кодов {codes.Count}, с родителем — {response.Parents.Count}");
             return response.Parents;

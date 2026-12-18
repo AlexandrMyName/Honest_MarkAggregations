@@ -17,8 +17,10 @@ public interface IDeviceStore
     void Remove(DeviceConfig config);
 }
 
+
 public class DeviceConfigStore : IDeviceStore
 {
+
     private static readonly string StorePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "IKAMark", "devices.json");

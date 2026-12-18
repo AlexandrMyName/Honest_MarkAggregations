@@ -22,16 +22,13 @@ public interface IConnectionSettingsProvider
     /// </summary>
     /// <returns></returns>
     Uri BuildHonestSignBaseAddress();
-
-
-
+    
     /// <summary>
     /// Базовый адрес сервиса HonestSign (без завершающего слэша) 
     /// </summary>
     /// <param name="configuration"></param>
     /// <returns></returns>
-    string BuildHonestSignBaseUrl(IConfiguration configuration);
-
+    string BuildHonestSignBaseUrl(IConfiguration configuration); 
 }
 
 public class ConnectionSettingsProvider : IConnectionSettingsProvider

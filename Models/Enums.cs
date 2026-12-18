@@ -6,10 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace IKAMark.Utils.Aggregations.Models;
-
-
-
-
+  
 public enum VerficationServiceWorkType
 {
 

@@ -1,22 +1,22 @@
-﻿using IKAMark.Utils.Aggregations.Data.Repositories;
+﻿using IKAMark.Utils.Aggregations.Models.Aggregations;
+using IKAMark.Utils.Aggregations.Data.Repositories;
+using IKAMark.Utils.Aggregations.Services;
 using IKAMark.Utils.Aggregations.Mapping;
 using IKAMark.Utils.Aggregations.Models;
-using IKAMark.Utils.Aggregations.Models.Aggregations;
-using IKAMark.Utils.Aggregations.Services;
-using Microsoft.EntityFrameworkCore;
-using ReactiveUI;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
-using System.Linq;
-using System.Reactive;
-using System.Reactive.Linq;
-using System.Reactive.Subjects;
-using System.Text;
-using System.Threading;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Reactive.Subjects; 
 using System.Threading.Tasks;
-using System.Windows.Input;
+using System.Reactive.Linq;
+using System.Threading;
+using System.Reactive;
+using System.Linq;
+using System.Text;
+using ReactiveUI;
+using System.IO;
+using System;
+
 
 namespace IKAMark.Utils.Aggregations.ViewModels;
 
@@ -32,22 +32,23 @@ public class ImportViewModel : ViewModelBase
        IDialogService dialogs,
        INavigationService navigation) : base(navigation)
     {
+
         _databaseService = databaseService;
-        _parties = parties;
-        _honestSign = honestSign;
-        _log = log;
-        _dialogs = dialogs;
+        _parties         = parties;
+        _honestSign      = honestSign;
+        _log             = log;
+        _dialogs         = dialogs;
 
         ClearJournalCommand = ReactiveCommand.CreateFromTask(ClearJournalAsync);
-        DeletePartyCommand = ReactiveCommand.CreateFromTask(DeletePartyAsync);
+        DeletePartyCommand  = ReactiveCommand.CreateFromTask(DeletePartyAsync);
         ClearConsoleCommand = ReactiveCommand.Create(() => { Logs.Clear(); });
 
         // Канал для CanExecute: стартуем с «можно»
         var canExecute = new BehaviorSubject<bool>(true);
 
-        SelectFilesCommand = ReactiveCommand.CreateFromTask(          SelectFilesAsync, canExecute);
+        SelectFilesCommand      = ReactiveCommand.CreateFromTask(          SelectFilesAsync, canExecute);
         SendToHonestSignCommand = ReactiveCommand.CreateFromTask(SendToHonestSignAsync, canExecute);
-        RefreshCommand = ReactiveCommand.CreateFromTask(()    => RefreshPartiesAsync(), canExecute);
+        RefreshCommand          = ReactiveCommand.CreateFromTask(()    => RefreshPartiesAsync(), canExecute);
 
         var busy = Observable.Merge(
             SelectFilesCommand.IsExecuting,
@@ -59,9 +60,9 @@ public class ImportViewModel : ViewModelBase
 
         // Гасим команды, пока что-то выполняется
         busy
-            .Select(b => !b)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(canExecute.OnNext);
+           .Select(b => !b)
+           .ObserveOn(RxApp.MainThreadScheduler)
+           .Subscribe(canExecute.OnNext);
 
         // Первичное наполнение таблицы партий
         _ = RefreshPartiesAsync();
@@ -110,6 +111,7 @@ public class ImportViewModel : ViewModelBase
     private readonly ObservableAsPropertyHelper<bool> _isBusy;
     public bool IsBusy => _isBusy.Value;
 
+
     public ReactiveCommand<Unit, Unit> SelectFilesCommand { get; }
     public ReactiveCommand<Unit, Unit> SendToHonestSignCommand { get; }
     public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
@@ -117,9 +119,9 @@ public class ImportViewModel : ViewModelBase
     public ReactiveCommand<Unit, Unit> ClearConsoleCommand { get; }  
     public ReactiveCommand<Unit, Unit> ClearJournalCommand { get; }
 
-     
     private async Task ClearJournalAsync()
     {
+
         var row = SelectedPartyRow;
         if (row is null) return;
 
@@ -152,13 +154,12 @@ public class ImportViewModel : ViewModelBase
             await RefreshPartiesAsync();
         }
     }
+     
 
-
-    private readonly SemaphoreSlim _refreshGate = new(1, 1);
-
-
+    private readonly SemaphoreSlim _refreshGate = new(1, 1); 
     private async Task RefreshPartiesAsync()
     {
+
         if (!await _refreshGate.WaitAsync(0)) return;
 
         try
@@ -206,22 +207,23 @@ public class ImportViewModel : ViewModelBase
 
     private async Task SelectFilesAsync()
     {
+
         var files = await _dialogs.PickTextFilesAsync();
         if (files == null || files.Count == 0) return;
 
         // Название партии — один раз, до загрузки всех файлов
         var name = await _dialogs.PromptTextAsync("Название партии", "Например: Партия от 28.11");
-        if (string.IsNullOrWhiteSpace(name))
-        {
+        if (string.IsNullOrWhiteSpace(name)){
             _log.Warn("Загрузка отменена: не указано название партии");
             return;
         }
 
-        // Этап 1. Чтение всех файлов (в память, без записи в БД)  
+        // Чтение всех файлов (в память, без записи в БД)  
         var parsedFiles = new List<(string FileName, List<string> Codes)>();
 
         foreach (var file in files)
         {
+
             var fileName = Path.GetFileName(file.Path.LocalPath);
             if (!fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)){
                 _log.Warn($"Пропущено: {fileName} (неверный тип файла)");
@@ -247,7 +249,7 @@ public class ImportViewModel : ViewModelBase
                     encoding = new UTF8Encoding(false);          // UTF-8 с BOM — читаем без него
                 else if (bytes.Take(20).Count(b => b == 0) > 5)
                     encoding = Encoding.Unicode;                 // UTF-16 без BOM (нули через символ)
-                else encoding = Encoding.UTF8;
+                else encoding = Encoding.UTF8;  
 
                 var text = encoding.GetString(bytes);
                 var internalCodes = text
@@ -286,10 +288,18 @@ public class ImportViewModel : ViewModelBase
         {
             _log.Error($"Не удалось проверить дубликаты: {ex.Message}");
             return;
+        } 
+
+        // Если есть дубликаты в БД. Вывести окно об удалении данных агрегаций из БД 
+
+        #region Действия при обнаружении дубликатов в БД (Если уже есть агрегации с указанным кодом и внутренние коды имеют родителя в Честном знаке) 
+    
+        // Поиск дубликатов в БД 
+        if(duplicates.Count > 0)
+        {
+            // _dialogs.ShowParentCodesAsync 
         }
 
-        // Расформировывание упаковки в БД  
-        // Добавить метод 
 
         //if (duplicates.Count > 0)
         //{
@@ -303,19 +313,18 @@ public class ImportViewModel : ViewModelBase
         //        "Понятно");
         //    return;
         //}
+         
+        #endregion
 
         // Опрос HonestSign: у каких кодов есть родительская упаковка
 
-        var allCodes = parsedFiles.SelectMany(f => f.Codes).Distinct().ToList();
-
+        var allCodes = parsedFiles.SelectMany(f => f.Codes).Distinct().ToList(); 
         IReadOnlyDictionary<string, string>? parents;
          
-        try
-        {
+        try{
             parents = await _honestSign.GetParentCodesAsync(allCodes);
         }
-        catch (Exception ex)
-        {
+        catch (Exception ex){
             _log.Error($"Не удалось проверить коды в HonestSign: {ex.Message} — загрузка отменена");
             return;
         }
@@ -325,7 +334,6 @@ public class ImportViewModel : ViewModelBase
         if (parents is null){
             return;
         }
-
 
         if (parents.Count > 0)
         {
@@ -362,6 +370,7 @@ public class ImportViewModel : ViewModelBase
         var firstFileName = parsedFiles[0].FileName;
 
         Party party;
+
         try
         {
             party = await _parties.CreatePartyAsync(name.Trim(), firstFileName);
@@ -388,8 +397,7 @@ public class ImportViewModel : ViewModelBase
 
                 // 1. Проверка структуры кода (DataMatrix / КИТУ) — TODO
                 var agg = new Aggregation
-                {
-                    //Id = DateTime.UtcNow.Ticks,
+                { 
                     Code = aggregationCode,
                     DateTimeCreate = DateTime.Now,
                     // TODO: определение типа по содержимому файла
@@ -435,6 +443,7 @@ public class ImportViewModel : ViewModelBase
     private async Task<HashSet<string>> FindDuplicatesAsync(
         List<(string FileName, List<string> Codes)> files)
     {
+
         var comparer = StringComparer.OrdinalIgnoreCase;
         var seen = new HashSet<string>(comparer);
         var duplicates = new HashSet<string>(comparer);
@@ -446,7 +455,7 @@ public class ImportViewModel : ViewModelBase
 
         // Против уже сохранённых агрегаций
         var existing = await _databaseService.GetFilteredAsync(null, null, null);
-        var dbCodes = new HashSet<string>(
+        var dbCodes  = new HashSet<string>(
             existing.SelectMany(a => a.InternalCodes ?? (IEnumerable<string>)Array.Empty<string>()),
             comparer);
 
@@ -474,8 +483,10 @@ public class ImportViewModel : ViewModelBase
         }
     }
 
+
     private void RefreshPartyDetails()
     {
+
         var row = SelectedPartyRow;
 
         PartyTypeStats.Clear();

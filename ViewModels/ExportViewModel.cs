@@ -114,7 +114,9 @@ public class ExportViewModel : ViewModelBase
         set => this.RaiseAndSetIfChanged(ref _hasNoResults, value);
     }
 
-    /// <summary>Опции для ComboBox типа агрегации</summary>
+    /// <summary>
+    /// Опции для ComboBox типа агрегации 
+    /// </summary>
     public List<AggregationTypeOption> AggregationTypeOptions { get; } = new()
     {
         new AggregationTypeOption { Value = null,                       DisplayName = "(Все типы)" },
@@ -126,6 +128,7 @@ public class ExportViewModel : ViewModelBase
         new AggregationTypeOption { Value = AggregationType.Set,        DisplayName = "Набор" },
         new AggregationTypeOption { Value = AggregationType.ATK,        DisplayName = "Таможенный код" }
     };
+
 
     private AggregationTypeOption _selectedTypeOption;
     public AggregationTypeOption SelectedTypeOption
@@ -161,6 +164,7 @@ public class ExportViewModel : ViewModelBase
         }
     }
 
+
     private async Task ExportToExcelAsync()
     {
         if (!FilteredAggregations.Any())
@@ -185,6 +189,7 @@ public class ExportViewModel : ViewModelBase
         }
     }
 }
+
 
 public class AggregationTypeOption
 {

@@ -7,6 +7,7 @@ namespace IKAMark.Utils.Aggregations.Core;
 
 public class DeviceConfig
 {
+
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "";
     public DeviceKind Kind { get; set; }
