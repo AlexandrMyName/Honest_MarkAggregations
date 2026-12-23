@@ -351,6 +351,7 @@ public class AggregationService : IAggregationService
     {
 
         code = code?.Trim() ?? "";
+
         if (code.Length == 0)
             return new ScanResult(false, "Пустой код");
 
@@ -362,19 +363,20 @@ public class AggregationService : IAggregationService
 
         if (_codes.Contains(code))
             return new ScanResult(false, $"Код уже в коробе: {ScannedCount}/{MaxCodes} — для удаления переключитесь в «Удаление»");
-         
+        
         var existing = await _aggregations.FindAggregationByCodeAsync(code);
-        if (existing is not null)
-        {
+        if (existing is not null){
             var owner = Parties.FirstOrDefault(p => p.Id.ToString() == existing.PartyId)?.Name ?? "другой партии";
             var status = existing.Status == AggregationStatus.Complited ? "закрытом" : "незакрытом";
             return new ScanResult(false, $"Код уже в коробе {existing.Code} партии «{owner}»");
         }
 
         var parents = await _honest.GetParentCodesAsync(new[] { code });
-        if (parents is null)
-            return new ScanResult(false, "Честный знак недоступен — код не добавлен, попробуйте позже");
 
+        if (parents is null){
+            return new ScanResult(false, "Ошибка проверки кода в честном знаке — код не добавлен. Смотрите ответ от сервиса HonestSign в консоле");
+        }
+        
         if (parents.TryGetValue(code, out var parent))
             return new ScanResult(false, $"Код уже агрегирован в {parent}. Сначала расформируйте упаковку");
 
@@ -386,6 +388,7 @@ public class AggregationService : IAggregationService
 
         return new ScanResult(true, $"Добавлен {ScannedCount}/{MaxCodes}");
     }
+
 
     public async Task<ScanResult> CloseCurrentAsync()
     {
@@ -400,8 +403,8 @@ public class AggregationService : IAggregationService
         var meeting = await FindMeetingAsync(party.Id.ToString());
 
         var sscc = meeting?.Code;
-        if (string.IsNullOrEmpty(sscc))
-        {
+
+        if (string.IsNullOrEmpty(sscc)){
             // страховка: короб закрывают без последовательности печати — резервируем код здесь
             var reserved = await _ssccs.ReserveAsync(party.Id.ToString(), AggregationType.Box, count: 1);
             sscc = reserved.FirstOrDefault()?.Code;

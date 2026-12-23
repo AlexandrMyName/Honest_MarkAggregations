@@ -40,8 +40,7 @@ public static class ApplicationServiceExtensions
     {
         _ = Task.Run(async () =>
         {
-            try
-            {
+            try{
                 await using var db = await services
                     .GetRequiredService<IDbContextFactory<AppDbContext>>()
                     .CreateDbContextAsync();

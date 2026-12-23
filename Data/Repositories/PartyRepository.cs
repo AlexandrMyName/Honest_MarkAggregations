@@ -1,12 +1,12 @@
-﻿using IKAMark.Utils.Aggregations.Models;
-using IKAMark.Utils.Aggregations.Models.Aggregations;
+﻿using IKAMark.Utils.Aggregations.Models.Aggregations;
 using IKAMark.Utils.Aggregations.Services;
+using IKAMark.Utils.Aggregations.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using System.Threading;
+using System.Linq;
+using System;
 
 
 namespace IKAMark.Utils.Aggregations.Data.Repositories;

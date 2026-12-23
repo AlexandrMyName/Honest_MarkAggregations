@@ -28,10 +28,10 @@ public interface IScreenRegistry
 /// </summary>
 public class ScreenRegistry : IScreenRegistry
 {
+
     public IReadOnlyList<ScreenDescriptor> Screens { get; }
 
-    public ScreenRegistry(IEnumerable<ScreenDescriptor> descriptors) =>
-        Screens = descriptors.ToList();
+    public ScreenRegistry(IEnumerable<ScreenDescriptor> descriptors) => Screens = descriptors.ToList();
 }
 
 /// <summary>
@@ -46,23 +46,26 @@ public interface INavigationService
     void NavigateTo(Type viewModelType);
 }
 
+
 public class NavigationService : INavigationService
 {
     private readonly IServiceProvider _provider;
 
     public ViewModelBase? Current { get; private set; }
     public event Action? CurrentChanged;
-
+     
     public NavigationService(IServiceProvider provider) => _provider = provider;
-
+     
     public void NavigateTo<TViewModel>() where TViewModel : ViewModelBase
     {
         Current = _provider.GetRequiredService<TViewModel>();
         CurrentChanged?.Invoke();
     }
 
+
     public void NavigateTo(Type viewModelType)
     {
+
         var vm = _provider.GetRequiredService(viewModelType) as ViewModelBase
             ?? throw new InvalidOperationException(
                 $"Тип {viewModelType.Name} не является ViewModelBase. " +

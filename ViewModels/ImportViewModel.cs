@@ -298,57 +298,46 @@ public class ImportViewModel : ViewModelBase
         if(duplicates.Count > 0)
         {
             // _dialogs.ShowParentCodesAsync 
-        }
-
-
+        } // 
+         
         //if (duplicates.Count > 0)
         //{
         //    var preview = string.Join(", ", duplicates.Take(5));
-        //    if (duplicates.Count > 5) preview += $" и ещё {duplicates.Count - 5}";
-
+        //    if (duplicates.Count > 5) preview += $" и ещё {duplicates.Count - 5}"; 
         //    _log.Error($"Загрузка отменена: найдены дубликаты кодов ({duplicates.Count}): {preview}");
         //    await _dialogs.ConfirmAsync(
         //        "Дубликаты кодов",
         //        $"Найдены дубликаты кодов ({duplicates.Count}):\n{preview}\n\nЗагрузка отменена, ничего не изменено.",
         //        "Понятно");
         //    return;
-        //}
-         
+        //} 
         #endregion
 
-        // Опрос HonestSign: у каких кодов есть родительская упаковка
-
+        // Опрос HonestSign: у каких кодов есть родительская упаковка 
         var allCodes = parsedFiles.SelectMany(f => f.Codes).Distinct().ToList(); 
         IReadOnlyDictionary<string, string>? parents;
-         
-        try{
-            parents = await _honestSign.GetParentCodesAsync(allCodes);
-        }
-        catch (Exception ex){
+        
+        try{ parents = await _honestSign.GetParentCodesAsync(allCodes); }
+        catch(Exception ex){
             _log.Error($"Не удалось проверить коды в HonestSign: {ex.Message} — загрузка отменена");
             return;
         }
 
         // null = сервис недоступен: без подтверждения ЧЗ в БД не пишем
-
-        if (parents is null){
-            return;
-        }
-
-        if (parents.Count > 0)
-        {
+        if (parents is null){ return; }
+         
+        if (parents.Count > 0){ 
             var parentCount = parents.Values.Distinct(StringComparer.OrdinalIgnoreCase).Count();
             _log.Warn($"HonestSign: {parents.Count} кодов уже находятся в упаковках ({parentCount} родительских)");
 
-            var proceed = await _dialogs.ShowParentCodesAsync(parents);
-            if (!proceed)
-            {
+            var proceed  = await _dialogs.ShowParentCodesAsync(parents);
+            if (!proceed){
                 _log.Warn("Загрузка отменена: расформирование не подтверждено");
                 return;
             }
 
-            var error = await _honestSign.DisbandAggregationsAsync(
-                parents.Values.Distinct(StringComparer.OrdinalIgnoreCase).ToList());
+            var error = await _honestSign.DisbandAggregationsAsync(parents.Values
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList());
 
             if (error is not null)
             {
@@ -360,7 +349,7 @@ public class ImportViewModel : ViewModelBase
                 return;
             }
 
-            _log.Info("HonestSign: родительские упаковки расформированы, продолжаю загрузку");
+            _log.Info("HonestSign: родительские упаковки расформированы, загрузка документа");
         }
         else{
             _log.Info($"HonestSign: родительских упаковок не найдено ({allCodes.Count} кодов проверено)");
@@ -444,8 +433,8 @@ public class ImportViewModel : ViewModelBase
         List<(string FileName, List<string> Codes)> files)
     {
 
-        var comparer = StringComparer.OrdinalIgnoreCase;
-        var seen = new HashSet<string>(comparer);
+        var comparer   = StringComparer.OrdinalIgnoreCase;
+        var seen       = new HashSet<string>(comparer);
         var duplicates = new HashSet<string>(comparer);
 
         foreach (var (_, codes) in files)
@@ -456,12 +445,13 @@ public class ImportViewModel : ViewModelBase
         // Против уже сохранённых агрегаций
         var existing = await _databaseService.GetFilteredAsync(null, null, null);
         var dbCodes  = new HashSet<string>(
-            existing.SelectMany(a => a.InternalCodes ?? (IEnumerable<string>)Array.Empty<string>()),
+            existing.SelectMany(a => a.InternalCodes ?? (IEnumerable<string>) Array.Empty<string>()),
             comparer);
 
         duplicates.UnionWith(seen.Intersect(dbCodes));
         return duplicates;
     }
+
 
     private async Task SendToHonestSignAsync()
     {
@@ -518,6 +508,7 @@ public class ImportViewModel : ViewModelBase
 /// </summary>
 public class PartyRow
 {
+
     public Party Party { get; }
     public long Id { get; }
     public string Name { get; }
@@ -529,19 +520,21 @@ public class PartyRow
     public string Subtitle =>
         $"Id {Id} · {CreatedText} · {AggregationsCount} агрегаций · {CodesCount} кодов";
 
+
     public IReadOnlyList<Aggregation> Aggregations { get; }
 
     public PartyRow(Party party, IReadOnlyList<Aggregation> aggregations)
     {
         Party = party;
-        Id = party.Id;
-        Name = party.Name;
+        Id    = party.Id;
+        Name  = party.Name;
         DateCreate = party.DateCreate;
         Aggregations = aggregations;
         AggregationsCount = aggregations.Count;
         CodesCount = aggregations.Sum(a => a.InternalCodes.Count);
     }
 }
+
 
 public class TypeStatItem
 {

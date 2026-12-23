@@ -8,8 +8,7 @@
              d:DesignWidth="1280" d:DesignHeight="800"
              x:Class="IKAMark.Utils.Aggregations.Views.AggregationView"
              x:DataType="vm:AggregationViewModel">
-
-
+     
     <Border Background="White" Margin="20" BorderBrush="#E2E8F0" BorderThickness="1">
         <Grid>
             <Grid.ColumnDefinitions>
@@ -382,7 +381,7 @@
                           ResizeBehavior="PreviousAndNext"
                           ResizeDirection="Rows"
                           Cursor="SizeNorthSouth"/>
-
+             
             <!-- Консоль лога -->
             <Border Grid.Row="3" Grid.Column="2" Margin="0,0,16,0"
                     Background="#1E293B" Padding="12"
@@ -415,6 +414,10 @@
                     </ScrollViewer>
                 </Grid>
             </Border>
+
+
+
+
         </Grid>
     </Border>
 </UserControl>

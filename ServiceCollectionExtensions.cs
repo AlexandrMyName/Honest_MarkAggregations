@@ -1,19 +1,19 @@
 ﻿ 
-// using IKAMark.Utils.Aggregations.Core.CameraFunctions;
- 
-using IKAMark.Utils.Aggregations.Abstractions;
-using IKAMark.Utils.Aggregations.Data;
-using IKAMark.Utils.Aggregations.Data.Repositories;
-using IKAMark.Utils.Aggregations.Extentions;
-using IKAMark.Utils.Aggregations.Models;
-using IKAMark.Utils.Aggregations.Services;
-using IKAMark.Utils.Aggregations.ViewModels;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+// using IKAMark.Utils.Aggregations.Core.CameraFunctions; 
+using IKAMark.Utils.Aggregations.Data.Repositories; 
 using Microsoft.Extensions.DependencyInjection;
+using IKAMark.Utils.Aggregations.Abstractions;
+using IKAMark.Utils.Aggregations.ViewModels;
+using IKAMark.Utils.Aggregations.Extentions;
+using IKAMark.Utils.Aggregations.Services;
+using Microsoft.Extensions.Configuration;
+using IKAMark.Utils.Aggregations.Models;
+using IKAMark.Utils.Aggregations.Data;
+using Microsoft.EntityFrameworkCore;
 using rabbit_lib.Core; 
-using Refit;
 using System;
+using Refit;
+using IKAMark.Utils.Aggregations.Views;
 
 
 namespace IKAMark.Utils.Aggregations;
@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddServices(this IServiceCollection services)
     {
+
         // Конфигурация  
         services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
@@ -48,7 +49,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IConnectionSettingsProvider, ConnectionSettingsProvider>();
 
         // БД: фабрики читают строку из провайдера на каждый контекст,
-        // поэтому изменения с экрана настроек применяются без перезапуска ──
+        // поэтому изменения с экрана настроек применяются без перезапуска 
         services.AddDbContextFactory<AppDbContext>((sp, options) =>
         {
             var configuration = sp.GetRequiredService<IConfiguration>();
@@ -56,21 +57,21 @@ public static class ServiceCollectionExtensions
             options.UseNpgsql(connections.BuildMainDbConnectionString(configuration));
         });
 
-        services.AddDbContextFactory<UsersDbContext>((sp, options) =>
-        {
+        services.AddDbContextFactory<UsersDbContext>((sp, options) => {
             var configuration = sp.GetRequiredService<IConfiguration>();
             options.UseNpgsql(configuration.GetConnectionString("UsersDb"));
         });
 
-        // Репозитории  
+        // Репозитории 
         services.AddSingleton<IAggregationRepository, AggregationRepository>();
         services.AddSingleton<IUserRepository, UserRepository>();
         services.AddSingleton<IPartyRepository, PartyRepository>();
-        services.AddSingleton<ISSCCRepository, SsccRepository>();
+        services.AddSingleton<ISSCCRepository,     SsccRepository>();
+        services.AddSingleton<IDocumentRepository, JsonDocumentRepository>();
 
-        // Брокер  
-        services.AddSingleton<RabbitBackService>(sp =>
-        {
+        // Брокер 
+        services.AddSingleton<RabbitBackService>(sp => {
+
             var rabbit = sp.GetRequiredService<IAppConfiguration>().Rabbit;
             return new RabbitBackService(rabbit.Host, rabbit.Port);
         });
@@ -85,11 +86,11 @@ public static class ServiceCollectionExtensions
         // 6.1 Устройства: сканеры (позже принтеры и камеры)  
         // services.AddSingleton<IGroupCameraAggregationService, Camera_GroupAggregationOfDmFunction>(); // TODO рефакторинг. Групповая функция агрегирования из IKAMark
         
-        services.AddSingleton<IDeviceStore, DeviceConfigStore>();
+        services.AddSingleton<IDeviceStore,    DeviceConfigStore>();
         services.AddSingleton<ILabelTemplateService, LabelTemplateService>();
         services.AddSingleton<IPrinterService, PrinterService>();
-        services.AddSingleton<IDeviceService, DeviceService>();
-        services.AddSingleton<IDeviceEditor, DeviceEditor>();
+        services.AddSingleton<IDeviceService,  DeviceService>();
+        services.AddSingleton<IDeviceEditor,   DeviceEditor>();
 
         // 7. Бизнес-логика
         services.AddSingleton<IExcelExportService, ExcelExportService>();
@@ -103,12 +104,12 @@ public static class ServiceCollectionExtensions
         services.AddRefitClient<IHonestSignApi>(new RefitSettings{
             ContentSerializer = new SystemTextJsonContentSerializer(),
         })
-        .ConfigureHttpClient((sp, c) =>
-        {
+        .ConfigureHttpClient((sp, c) => {
+
             var configuration = sp.GetRequiredService<IConfiguration>();
             var connections   = sp.GetRequiredService<IConnectionSettingsProvider>(); 
-            c.BaseAddress = new Uri(connections.BuildHonestSignBaseUrl(configuration));
-            c.Timeout = TimeSpan.FromSeconds(180);
+            c.BaseAddress     = new Uri(connections.BuildHonestSignBaseUrl(configuration));
+            c.Timeout         = TimeSpan.FromSeconds(180);
         });
 
         services.AddSingleton<IHonestSignClient, HonestSignClient>();
@@ -136,15 +137,13 @@ public static class ServiceCollectionExtensions
     /// </summary>  
     public static IServiceCollection AddScreens(this IServiceCollection services)
     {
-        services.AddScreen<ImportViewModel>("📥 ЗАГРУЗКА", "Импорт из .txt файлов");
-        services.AddScreen<ExportViewModel>("📤 ВЫГРУЗКА", "Экспорт в Excel с фильтром");
-        services.AddScreen<SettingsViewModel>("⚙ НАСТРОЙКИ", "Подключения к сервисам и БД");
-        services.AddScreen<DevicesViewModel>("📟 УСТРОЙСТВА", "Сканеры, принтеры, камеры");
-        services.AddScreen<AggregationViewModel>("🏭 АГРЕГИРОВАНИЕ", "Партии, сканирование, печать кода");
-        services.AddScreen<LabelEditorViewModel>("🏷 ЭТИКЕТКИ", "Шаблоны этикеток и привязка к принтерам");
+        services.AddScreen<ImportViewModel>("📥 ЗАГРУЗКА", "Импорт из .txt файлов");          // Загрузка агрегаций из файла и возможность отправки в Честный Знак отчётов 
+        services.AddScreen<ExportViewModel>("📤 ВЫГРУЗКА", "Экспорт в Excel с фильтром");     // Выгрузка агрегации из БД в Excel файл 
+        services.AddScreen<SettingsViewModel>("⚙ НАСТРОЙКИ", "Подключения к сервисам и БД"); // Настройки приложения (подключения к БД, HonestSign) 
+        services.AddScreen<DevicesViewModel>("📟 УСТРОЙСТВА", "Сканеры, принтеры, камеры");   // Добавление и конфигурирование устройств
+        services.AddScreen<AggregationViewModel>("🏭 АГРЕГИРОВАНИЕ", "Партии, сканирование, печать кода");  // Агрегирование с помощью ручного сканера и камеры тех. зрения (Создание наборов, КИГУ, 
+        services.AddScreen<LabelEditorViewModel>("🏷 ЭТИКЕТКИ", "Шаблоны этикеток и привязка к принтерам"); // Этикетки - шаблоны 
+        services.AddScreen<IdentificationViewModel>("🔍 Идентификация", "Поиск в ЧЗ и расформировывание"); // Идентификация кодов маркировки (запрос в Ч.З.) Создание документа для отправки в Ч.З. (Расформировывание) 
         return services;
     }
-
-
-
 }

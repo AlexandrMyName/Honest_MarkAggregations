@@ -57,7 +57,6 @@ public interface IHonestSignClient
 }
 
 
-
 public class HonestSignClient : IHonestSignClient
 {
     private readonly IHonestSignApi _api;

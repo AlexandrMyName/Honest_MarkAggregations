@@ -1,0 +1,191 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="550"
+             x:Class="IKAMark.Utils.Aggregations.Views.IdentificationView"
+             xmlns:vm="using:IKAMark.Utils.Aggregations.ViewModels"
+             xmlns:m="using:IKAMark.Utils.Aggregations.Models"
+             x:DataType="vm:IdentificationViewModel">
+
+    <Border Background="White" Margin="20" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Grid RowDefinitions="Auto, *, Auto, Auto, Auto">
+
+            <!-- Шапка -->
+            <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="16">
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Button Grid.Column="0" Content="← Назад" Command="{Binding GoToMenuCommand}" Classes="secondary"
+                            VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="Идентификация кодов" FontSize="18" FontWeight="SemiBold" Foreground="#1E293B"/>
+                        <TextBlock Text="Создание документов и наполнение кодами ручным сканером" FontSize="13" Foreground="#64748B"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                        <Button Content="Открыть консоль" Command="{Binding ToggleConsoleCommand}" Classes="secondary"/>
+                        <Button Content="＋ Новый документ" Command="{Binding NewCommand}" Classes="primary"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Контент -->
+            <Grid Grid.Row="1" ColumnDefinitions="320, 16, *">
+                <Grid Grid.Column="0" RowDefinitions="Auto, *, Auto, Auto" Margin="16,16,0,16">
+
+                    <TextBox Grid.Row="0" Text="{Binding Filter}" Watermark="Поиск документа…"/>
+
+                    <ListBox Grid.Row="1" ItemsSource="{Binding FilteredDocuments}"
+                             SelectedItem="{Binding SelectedDocument, Mode=TwoWay}"
+                             Margin="0,10,0,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:DocumentModel">
+                                <Grid ColumnDefinitions="*, Auto" Margin="4,8">
+                                    <StackPanel Grid.Column="0" Spacing="2">
+                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="#1E293B"/>
+                                        <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="#94A3B8"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="▸" FontSize="14"
+                                               Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <Image Grid.Row="2" Source="{Binding ScanImage}"
+                           HorizontalAlignment="Stretch" Margin="10"
+                           Height="150"/>
+
+                    <TextBlock Grid.Row="3" Text="{Binding FilteredDocuments.Count, StringFormat='Документов: {0}'}"
+                               FontSize="12" Foreground="#94A3B8" Margin="0,8,0,0"/>
+                </Grid>
+
+                <!-- Детали выбранного документа -->
+                <Grid Grid.Column="2" RowDefinitions="Auto, Auto, *, Auto" Margin="0,16,16,16"
+                      IsVisible="{Binding HasSelection}">
+
+                    <!-- Карточка документа -->
+                    <Border Grid.Row="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                            Padding="12">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Text="Название документа" FontSize="12" Foreground="#64748B"/>
+                                <TextBox CornerRadius="0" Text="{Binding SelectedDocument.Name}" Height="36"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                                        VerticalAlignment="Bottom">
+                                <Button Content="Расформирование упаковки в Ч.З." Classes="primary"
+                                        Command="{Binding DisbandCommand}"
+                                        Height="36" VerticalAlignment="Bottom"
+                                        IsVisible="{Binding SelectedDocument.IsExpanded}"/>
+                                <Button Content="✕ Удалить" Classes="secondary"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        Command="{Binding DeleteCommand}" Padding="0" Width="100"
+                                        Height="36" VerticalAlignment="Bottom"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Подсказка сканирования -->
+                    <Border Grid.Row="1" Margin="0,10,0,0" Background="#EFF6FF" BorderBrush="#BFDBFE"
+                            BorderThickness="1" CornerRadius="0" Padding="12,8">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <TextBlock Grid.Column="0" Text="Наведите сканер на код — он добавится в открытый документ"
+                                       FontSize="12" Foreground="#1D4ED8" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding ScannerStatus}" FontSize="12"
+                                       Foreground="#64748B" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Таблица кодов -->
+                    <DataGrid Grid.Row="2" Margin="0,10,0,0"
+                              ItemsSource="{Binding SelectedDocument.Codes}"
+                              CanUserResizeColumns="True" CanUserSortColumns="True"
+                              GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                              Background="White" RowBackground="White"
+                              BorderBrush="#E2E8F0" BorderThickness="1"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="2*"
+                                                FontFamily="Consolas" FontSize="12"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="160" FontSize="12"/>
+                            <DataGridTextColumn Header="Родительский код" Binding="{Binding Parent}" Width="2*"
+                                                FontFamily="Consolas" FontSize="12"/>
+                            <DataGridTextColumn Header="ВСД" Binding="{Binding Vsd}" Width="100" FontSize="12"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Счётчики -->
+                    <Border Grid.Row="3" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0"
+                            Padding="12,8" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <TextBlock Text="{Binding SelectedDocument.TotalCount, StringFormat='Кодов: {0}'}"
+                                       FontSize="12" Foreground="#475569"/>
+                            <TextBlock Text="{Binding SelectedDocument.DisbandedCount, StringFormat='Расформировано: {0}'}"
+                                       FontSize="12" Foreground="#475569"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Плейсхолдер без выбора -->
+                <StackPanel Grid.Column="2" IsVisible="{Binding !HasSelection}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                    <TextBlock Text="Выберите документ" FontSize="16" FontWeight="SemiBold" Foreground="#64748B"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="или создайте новый кнопкой «＋ Новый документ»" FontSize="13" Foreground="#94A3B8"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Разделитель консоли: собственная Auto-строка, схлопывается при скрытии -->
+            <GridSplitter Grid.Row="2"
+                          Height="6" HorizontalAlignment="Stretch"
+                          Background="#E2E8F0"
+                          ResizeBehavior="PreviousAndNext"
+                          ResizeDirection="Rows"
+                          IsVisible="{Binding IsConsoleVisible}"/>
+
+            <!-- Консоль лога: Auto-строка, Border с фиксированной высотой -->
+            <Border Grid.Row="3"
+                    x:Name="ConsolePanel"
+                    VerticalAlignment="Stretch"
+                    Background="#1E293B" Padding="12"
+                    IsVisible="{Binding IsConsoleVisible}">
+                <Grid RowDefinitions="Auto, *">
+                    <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,8">
+                        <TextBlock Grid.Column="0" Text="Консоль" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#64748B" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Content="🗑 Очистить"
+                                Command="{Binding ClearConsoleCommand}"
+                                Height="28" Padding="10,0" FontSize="12"
+                                Foreground="White" Background="#334155" BorderBrush="#475569"/>
+                    </Grid>
+
+                    <ScrollViewer x:Name="ConsoleScrollViewer" Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto" VerticalAlignment="Stretch"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Logs}" VerticalAlignment="Stretch">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}"
+                                               Foreground="#94A3B8"
+                                               FontFamily="Consolas, monospace"
+                                               FontSize="13"
+                                               TextWrapping="WrapWithOverflow"
+                                               Margin="0,2"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Статус: собственная Auto-строка -->
+            <Border Grid.Row="4" Background="{Binding StatusBackground}" BorderBrush="#E2E8F0"
+                    BorderThickness="0,1,0,0" Padding="16,10" IsVisible="{Binding HasStatus}">
+                <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusForeground}" FontSize="13"/>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

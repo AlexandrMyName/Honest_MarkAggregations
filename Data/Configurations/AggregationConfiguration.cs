@@ -9,9 +9,11 @@ namespace IKAMark.Utils.Aggregations.Data;
 /// Схемой управляет другой проект - здесь только соответствие, без миграций.
 /// </summary>
 public sealed class AggregationConfiguration : IEntityTypeConfiguration<Aggregation>
-{
+{ 
+
     public void Configure(EntityTypeBuilder<Aggregation> builder)
     {
+
         builder.ToTable("Aggregations");
         builder.HasKey(a => a.Id);
         builder.Property(a => a.Id).ValueGeneratedNever();
