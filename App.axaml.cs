@@ -77,7 +77,7 @@ public partial class App : Application
         // Автоподключение сканера с фlagом AutoConnect — в фоне, не тормозим старт
         _ = devices.AutoConnectAsync();
 
-        //   Агрегация: партии и черновик  
+        // Агрегация: партии и черновик  
         // Сервис агрегации — singleton, его LoadAsync безопасно вызвать в фоне:
         // экран прочитает уже готовое состояние при открытии
         _ = Services.GetRequiredService<IAggregationService>().LoadAsync();

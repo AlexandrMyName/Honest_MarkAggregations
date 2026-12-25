@@ -1,10 +1,10 @@
-﻿using IKAMark.Utils.Aggregations.Models.Aggregations;
+﻿using IKAMark.Utils.Aggregations.Models.Aggregations; 
+using System.Collections.ObjectModel; 
+using System.Text.Json.Serialization;
+using System.Linq;
 using ReactiveUI;
 using System;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text.Encodings.Web;
-using System.Text.Json.Serialization;
+
 
 namespace IKAMark.Utils.Aggregations.Models;
 

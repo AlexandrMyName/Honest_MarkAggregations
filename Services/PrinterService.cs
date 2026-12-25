@@ -1,18 +1,20 @@
 ﻿using IKAMark.Utils.Aggregations.Abstractions;
 using IKAMark.Utils.Aggregations.Core;
 using IKAMark.Utils.Aggregations.Models;
-using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
+using System.ComponentModel;
+using System.Linq;
+using System.IO;
+using System;
 
 
 namespace IKAMark.Utils.Aggregations.Services;
 
+
 public interface IPrinterCommunication : IDisposable
 {
+
     bool IsConnected { get; }
     string PrinterName { get; }
     event Action<string, bool>? Log;
@@ -21,6 +23,7 @@ public interface IPrinterCommunication : IDisposable
     void Disconnect();
     Task SendRawAsync(string rawData);
 }
+
 
 public class PrinterService : IPrinterService
 {

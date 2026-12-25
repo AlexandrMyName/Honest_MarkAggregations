@@ -18,10 +18,12 @@ namespace IKAMark.Utils.Aggregations.Services;
 public interface IDialogService
 {
     
+
     // Модальное окно с одним текстовым полем.Возвращает введённый текст или null при отмене 
     Task<string?> PromptTextAsync(string title, string watermark);
     Task<IReadOnlyList<IStorageFile>?> PickTextFilesAsync();
     Task<IStorageFile?> SaveExcelFileAsync(string suggestedName);
+
     /// <summary>
     /// Показывает таблицу кодов с родительскими упаковками.
     /// true — пользователь подтвердил расформирование.
@@ -64,6 +66,7 @@ public class DialogService : IDialogService
 
     public Task<bool> ConfirmAsync(string title, string message) =>
     ConfirmAsync(title, message, "ОК");
+
 
     public async Task<bool> ConfirmAsync(string title, string message, string okText)
     {

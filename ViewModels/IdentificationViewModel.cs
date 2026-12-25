@@ -186,8 +186,10 @@ internal class IdentificationViewModel : ViewModelBase
     public ReactiveCommand<Unit, Unit> DisbandCommand { get; }
     public ReactiveCommand<Unit, Unit> WithdrowFromCirculation { get; }
 
+
     private void CreateDocument()
     {
+
         var doc = new DocumentModel
         {
             Name = $"Документ {Documents.Count + 1}",
@@ -202,6 +204,7 @@ internal class IdentificationViewModel : ViewModelBase
         SetStatus("Создан новый документ — сканируйте коды", false);
     }
 
+
     private async Task DeleteDocumentAsync()
     {
         if (SelectedDocument is not { } doc) return;
@@ -213,6 +216,7 @@ internal class IdentificationViewModel : ViewModelBase
         await Task.CompletedTask;
     }
 
+
     private void OnDocumentPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(DocumentModel.Name))
@@ -223,7 +227,6 @@ internal class IdentificationViewModel : ViewModelBase
     }
 
     // ---------- Сканер и статусы ----------
-
     public string ScannerStatus => _devices.ActiveScanner is not null
         ? "Сканер подключен"
         : "Сканер не подключен — зайдите в «Устройства»";
@@ -234,13 +237,12 @@ internal class IdentificationViewModel : ViewModelBase
         get => _scanImage;
         set => this.RaiseAndSetIfChanged(ref _scanImage, value);
     }
-
+    
 
     private async Task OnScanAsync(string code)
     {
 
-        if (SelectedDocument is not { } doc)
-        {
+        if (SelectedDocument is not { } doc){
             SetStatus("Сначала выберите или создайте документ", true);
             return;
         }
@@ -260,8 +262,7 @@ internal class IdentificationViewModel : ViewModelBase
 
         var codeInfo = await GetCodeInfo(code);
 
-        if (codeInfo == null)
-        {
+        if (codeInfo == null){
             var err = "Ошибка запроса информации о коде. Смотрите ответ от сервиса HonestSign в консоли";
             SetStatus(err, true);
             _log.Error(err);
@@ -271,53 +272,63 @@ internal class IdentificationViewModel : ViewModelBase
         doc.ParentCode = codeInfo.Parent;
         SaveInBackground();
         SetStatus($"Установлен родительский код: {code}", false);
+         
+        var statusDesk  = CisDictionaries.Status(codeInfo.Status);
+        var tunoverType = CisDictionaries.TurnoverType(codeInfo.TurnoverType);
 
         doc.Codes.Add(new CodeInfoModel
         {
-            Code = code,
-            Status = codeInfo.Status ?? "Не задан",
-            Parent = doc.ParentCode ?? "Отсутствует",
+            Code            = code,
+            Status          = statusDesk,
+            Parent          = doc.ParentCode ?? "-",
+            TurnoverType    = tunoverType,
+            ProductWeightGr = codeInfo.ProductWeightGr ?? "-",
+            ExpirationDate  = codeInfo.ExpirationDate ?? "-",
+            IntroducedDate  = codeInfo.IntroducedDate ?? "-", 
         });
 
         doc.Refresh();
         SaveInBackground();
         SetStatus($"Код добавлен: {code}", false);
     }
+    
+
+    // {"010438112255251321534i,l91FFD092dGVzdKm3E9H6OuAJVHD+bj5gHTFMZYYj+F+P3f427mA=",
+    // 0104381122552513215-k>rB91FFD092dGVzdJvje8My/6NAR4s8dLlJTpqsi2n2oUps3HIeEN8=,
+    // 0104381122552513215:HziF91FFD092dGVzdLKLpsMhiKqdKmdwmQVx/t97fhjuw4LE5ZshZ1M=}
 
 
     private async Task<CodeInfoModel?> GetCodeInfo(string code)
     {
+
         try
-        {
+        {   
             var infos = await _honestSign.GetCisesInfoAsync(new List<string> { code });
             if (infos == null) return null;
 
             if (infos.Count > 0)
             {
                 var cisInfo = infos.First();
-                var codeInfoModel = new CodeInfoModel
-                {
-                    Code = code,
+
+                var codeInfoModel = new CodeInfoModel{
+                    Code   = code,
                     Status = cisInfo.result.status,
                     Parent = string.Empty,
+
                 };
-
-                if (!string.IsNullOrEmpty(cisInfo.result.parent))
-                    codeInfoModel.Parent = cisInfo.result.parent;
-
+                 
+                codeInfoModel.Parent = cisInfo.result.parent ?? "-"; 
                 return codeInfoModel;
             }
             return null;
         }
-        catch (Exception ex)
-        {
+        catch (Exception ex){
             _log.Error($"Не удалось проверить коды в HonestSign: {ex.Message}");
             return null;
         }
     }
 
     // ---------- Статус ----------
-
     private string _statusText = "";
     public string StatusText { get => _statusText; set => this.RaiseAndSetIfChanged(ref _statusText, value); }
 
@@ -337,8 +348,7 @@ internal class IdentificationViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(HasStatus));
     }
 
-    // ---------- Действия ----------
-
+    // ---------- Действия ---------- 
     private async Task onDisbandBtnClicked()
     {
         if (SelectedDocument is not { } doc) return;

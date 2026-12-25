@@ -4,9 +4,11 @@
              xmlns:local="using:IKAMark.Utils.Aggregations"
              RequestedThemeVariant="Light">
 
+
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
+
 
     <Application.Resources>
         <!-- DataGrid: бледное выделение строк -->
@@ -34,6 +36,14 @@
     </Application.Resources>
 
     <Application.Styles>
+         
+
+         
+    <FluentTheme />
+
+    <!-- Скроллбары всегда видимые, как в классике -->
+ 
+
 
         <!-- Акцент задаётся ПАЛИТРОЙ темы — документированный способ.
              Именно он красит ComboBox, чекбоксы, фокус-рамки по всему приложению -->
@@ -42,6 +52,10 @@
                 <ColorPaletteResources x:Key="Light" Accent="#E0E7FF"/>
             </FluentTheme.Palettes>
         </FluentTheme>
+            
+        <Style Selector="DataGrid ScrollBar">
+              <Setter Property="Opacity" Value="1"/>
+        </Style> 
 
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
 
@@ -115,8 +129,7 @@
         <Style Selector="DataGridCell:focus /template/ Grid#FocusVisual">
             <Setter Property="IsVisible" Value="False"/>
         </Style>
-
-
+         
 <Style Selector="Button.primary">
     <Setter Property="Background" Value="#1E293B"/>
     <Setter Property="Foreground" Value="White"/>
@@ -140,9 +153,7 @@
 <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="#F1F5F9"/>
 </Style>
-
-
-
+ 
 
     </Application.Styles>
 </Application>

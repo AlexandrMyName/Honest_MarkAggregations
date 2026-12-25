@@ -4,14 +4,16 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        d:DesignWidth="1080" d:DesignHeight="720"
+        d:DesignWidth="1080" 
+        d:DesignHeight="720"
         Icon="/Assets/favicon.ico"
         x:Class="IKAMark.Utils.Aggregations.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="IKAMark-Tools. Инструменты систем агрегации IKAMark"
         Background="#F1F5F9"
         WindowStartupLocation="CenterScreen"
-        Width="1080" Height="720">
+        Width="1080" 
+        Height="720">
 
     <Window.Styles>
         <Style Selector="TextBox.prop">

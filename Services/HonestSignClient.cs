@@ -20,7 +20,7 @@ public interface IHonestSignClient
     /// </summary>
     /// <param name="codes"></param>
     /// <returns></returns>
-    Task<List<CisesInfoResultDto>?> GetCisesInfoAsync(IReadOnlyCollection<string> codes);
+    Task<List<CisesInfoResponseDto>?> GetCisesInfoAsync(IReadOnlyCollection<string> codes);
 
     /// <summary>Отправка партии в HonestSign. Возвращает строки журнала (пустой список — не отправлено).</summary>
     Task<IReadOnlyList<string>> SendPartyAsync(Party party, IReadOnlyList<Aggregation> aggregations);
@@ -64,8 +64,8 @@ public class HonestSignClient : IHonestSignClient
 
     private readonly ConcurrentDictionary<string, List<string>> _journal = new();
 
-    private static readonly string JournalPath =
-        Path.Combine(AppContext.BaseDirectory, "honestsign_journal.txt");
+    private static readonly string JournalPath =  Path.Combine(AppContext.BaseDirectory, "honestsign_journal.txt");
+
 
     public HonestSignClient(IHonestSignApi api, ILogService log)
     {
@@ -74,20 +74,19 @@ public class HonestSignClient : IHonestSignClient
     }
 
 
-    public async Task<List<CisesInfoResultDto>?> GetCisesInfoAsync(IReadOnlyCollection<string> codes)
-    {
-        try
-        {
-            var response = await _api.GetCisesInfo(new CisesInfoRequestDto { Codes = codes.ToList() });
+    public async Task<List<CisesInfoResponseDto>?> GetCisesInfoAsync(IReadOnlyCollection<string> codes){
+
+        try{
+            List<CisesInfoResponseDto?> response = await _api.GetCisesInfo(new CisesInfoRequestDto { Codes = codes.ToList() });
             return response;
         }
-        catch (Exception ex)
-        {
+        catch (Exception ex){
             _log.Error($"ЧЗ: не удалось получить информацию о кодах: {ex.Message}");
             return null; // null = ЧЗ недоступен: тот же контракт, что у GetParentCodesAsync
         }
     }
-     
+
+    
     public int ClearJournal(string partyId)
     {
         if (!_journal.TryRemove(partyId, out var removed))

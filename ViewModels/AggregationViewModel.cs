@@ -1,15 +1,17 @@
-﻿using IKAMark.Utils.Aggregations.Services;
-using IKAMark.Utils.Aggregations.Models;
-using System.Collections.ObjectModel;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using Avalonia.Controls;
 using Avalonia.Threading;
-using Avalonia.Controls;
-using System.Threading; 
-using System.Reactive;
-using System.Linq;
+using IKAMark.Utils.Aggregations.Models;
+using IKAMark.Utils.Aggregations.Services;
 using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Reactive;
+using System.Threading; 
+using System.Threading.Tasks;
+using static rabbit_lib.HonestsignDTOs.dtos.trueApiDatas.TrueApi_datas;
 
 
 namespace IKAMark.Utils.Aggregations.ViewModels;
@@ -19,39 +21,43 @@ public enum AggregationMode { Select, Scanner, Camera }
 public enum ScanAction { Add, Remove }
  
 
-public class AggregationViewModel : ViewModelBase
+public partial class AggregationViewModel : ViewModelBase
 {
 
-    public AggregationViewModel(IAggregationService agg, IDeviceService devices, ILogService log, INavigationService navigation,
+    // Было бы не плохо , если бы был метод (возможность переопределения) - OnViewLoaded  
+    public AggregationViewModel(IAggregationService agg, IProductService products,
+        IDeviceService devices, ILogService log, INavigationService navigation, IDialogService dialogs,
         ICodeImageGenerator codeImageGenerator) : base(navigation)
     {
 
-        _agg     = agg;
-        _devices = devices;
-        _log     = log;
-        _codeImageGenerator = codeImageGenerator;
+        _dialogs  = dialogs ;
+        _products = products;
+        _agg      = agg;
+        _devices  = devices;
+        _log      = log;
 
-        OpenScannerCommand  = ReactiveCommand.Create(() => { Mode = AggregationMode.Scanner; IsVisibleCamera = true; SetStatus("", true); });
-        OpenCameraCommand   = ReactiveCommand.Create(() => { Mode = AggregationMode.Camera;  IsVisibleCamera = true; });
-        BackToSelectCommand = ReactiveCommand.Create(() => { ExitView(); IsWaitingForConfirm = false; Mode = AggregationMode.Select; });
+        _codeImageGenerator     = codeImageGenerator; 
+        OpenScannerCommand      = ReactiveCommand.Create(() => { Mode = AggregationMode.Scanner; IsVisibleCamera = true; SetStatus("", true); });
+        OpenCameraCommand       = ReactiveCommand.Create(() => { Mode = AggregationMode.Camera;  IsVisibleCamera = true; });
+        BackToSelectCommand     = ReactiveCommand.Create(() => { ExitView(); IsWaitingForConfirm = false; Mode = AggregationMode.Select; });
 
         CreatePartyCommand      = ReactiveCommand.CreateFromTask(CreatePartyAsync);
         ContinueSelectedCommand = ReactiveCommand.CreateFromTask(ContinueSelectedAsync);
         PauseCommand            = ReactiveCommand.CreateFromTask(PauseAsync);
         CloseCommand            = ReactiveCommand.CreateFromTask(CloseAsync, this.WhenAnyValue(x => x.CanClose));
-        ExitViewCommand         = ReactiveCommand.Create(ExitView);
+        ExitViewCommand         = ReactiveCommand.Create(ExitView); 
+
         ClearConsoleCommand     = ReactiveCommand.Create(() => { _log.Logs.Clear(); });
 
-        SetKiguCommand = ReactiveCommand.Create(() => { CisesType = "КИГУ"; });
-        SetKinCommand  = ReactiveCommand.Create(() => { CisesType = "КИН"; });
-        SetKituCommand = ReactiveCommand.Create(() => { CisesType = "КИТУ"; });
+        SetKiguCommand = ReactiveCommand.CreateFromTask(SetGroupType);
+        SetKinCommand  = ReactiveCommand.CreateFromTask(SetSetType); 
+        SetKituCommand = ReactiveCommand.Create(SetTransportType); 
 
         RePrintCommand = ReactiveCommand.CreateFromTask(RePrintBoxCodeAsync);
 
         _agg.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(async () => await SyncAllAsync());
 
-        _devices.PropertyChanged += (_, e) =>
-        {
+        _devices.PropertyChanged += (_, e) => {
             if (e.PropertyName == nameof(IDeviceService.ActiveScannerConfigId))
                 this.RaisePropertyChanged(nameof(ScannerStatus));
         };
@@ -60,14 +66,45 @@ public class AggregationViewModel : ViewModelBase
             if (!IsDeviceMode) return;
             if (IsViewMode)    return;
             _ = Dispatcher.UIThread.InvokeAsync(async () => await OnScanAsync(code));
-        };
+        }; 
     }
+    
+    #region Назначение типов кодов агрегаций
 
+    /// <summary>
+    /// Групповая потребительская упаковка (GROUP TYPE)
+    /// </summary>
+    /// <returns></returns>
+    private async Task SetGroupType(){
+        CisesType = "КИГУ";
+        await SyncProductsAsync(DataMatrixType.Group); 
+    }
+     
+    /// <summary>
+    /// Набор (SET TYPE)
+    /// </summary>
+    /// <returns></returns>
+    private async Task SetSetType(){
+        CisesType = "КИН"; 
+        await SyncProductsAsync(DataMatrixType.Set);
+    }
+    
+    /// <summary>
+    /// Транспортная упаковка - КИТУ (в ч.з. 5 таких уровней) 
+    /// </summary>
+    private void SetTransportType(){
+        CisesType = "КИТУ";
+    }
+    #endregion
+
+
+    private readonly IProductService _products;
     private readonly IAggregationService _agg;
     private readonly IDeviceService _devices;
+    private readonly IDialogService _dialogs; 
     private readonly ILogService _log;
     private readonly ICodeImageGenerator _codeImageGenerator;
-
+    
     public ObservableCollection<PartyRow> Parties { get; } = new();
     public ObservableCollection<string> ScannedCodes { get; } = new();
     public ObservableCollection<string> ClosedPartyCodes { get; } = new();
@@ -75,6 +112,7 @@ public class AggregationViewModel : ViewModelBase
 
     public bool IsStatusVisible => HasStatus && !IsWaitingForConfirm;
      
+
     private bool _isVisibleCamera;
     public bool IsVisibleCamera
     {
@@ -145,8 +183,7 @@ public class AggregationViewModel : ViewModelBase
 
     // Режим экрана
     private AggregationMode _mode = AggregationMode.Select;
-    public AggregationMode Mode
-    {
+    public AggregationMode Mode{
         get => _mode;
         set{
             this.RaiseAndSetIfChanged(ref _mode, value);
@@ -159,10 +196,10 @@ public class AggregationViewModel : ViewModelBase
         }
     }
 
-    public bool IsSelectMode => Mode == AggregationMode.Select;
+    public bool IsSelectMode  => Mode == AggregationMode.Select;
     public bool IsScannerMode => Mode == AggregationMode.Scanner;
-    public bool IsCameraMode => Mode == AggregationMode.Camera;
-    public bool IsDeviceMode => IsScannerMode || IsCameraMode;
+    public bool IsCameraMode  => Mode == AggregationMode.Camera;
+    public bool IsDeviceMode  => IsScannerMode || IsCameraMode;
 
     public string CameraStatus => "Камера не подключена — изображение появится после интеграции";
 
@@ -183,7 +220,7 @@ public class AggregationViewModel : ViewModelBase
     private string _viewPartyName         = "";
     public string ViewPartyName { get => _viewPartyName; set => this.RaiseAndSetIfChanged(ref _viewPartyName, value); }
 
-    private string _closedAggregationInfo = "";
+    private string _closedAggregationInfo = ""; 
     public string ClosedAggregationInfo { get => _closedAggregationInfo; set => this.RaiseAndSetIfChanged(ref _closedAggregationInfo, value); }
 
     // Партия  
@@ -197,20 +234,18 @@ public class AggregationViewModel : ViewModelBase
             if (!IsAggregationActive && IsViewMode) ExitView();
         }
     }
-
-    private string _newPartyName = "";
-    public string NewPartyName { get => _newPartyName; set => this.RaiseAndSetIfChanged(ref _newPartyName, value); }
-
-    private string _newPartyGtin = "";
-    public string NewPartyGtin { get => _newPartyGtin; set => this.RaiseAndSetIfChanged(ref _newPartyGtin, value); }
-
-    // Тип агрегации 
+    
+    [Reactive] public string _newPartyName = "";
+    [Reactive] public string _newPartyGtinFilter = ""; 
+    
+    // Тип агрегации
     private string _cisesType = "КИТУ";
     public string CisesType
     {
         get => _cisesType;
         set
-        {
+        { 
+             
             this.RaiseAndSetIfChanged(ref _cisesType, value);
             this.RaisePropertyChanged(nameof(IsKigu));
             this.RaisePropertyChanged(nameof(IsKin));
@@ -221,29 +256,27 @@ public class AggregationViewModel : ViewModelBase
     }
 
     public bool IsKigu => CisesType == "КИГУ";
-    public bool IsKin => CisesType == "КИН";
+    public bool IsKin  => CisesType == "КИН";
     public bool IsKitu => CisesType == "КИТУ";
     public bool IsGtinRequired => !IsKitu;
+
     public string GtinHint => IsKigu ? "GTIN групповой упаковки" : IsKin ? "GTIN кода набора" : "GTIN не требуется — пропишется нулями";
 
-    // Настройки 
-    private AggregationType _selectedAggType = AggregationType.Box;
-    public AggregationType SelectedAggType { get => _selectedAggType; set => this.RaiseAndSetIfChanged(ref _selectedAggType, value); }
 
-    private ScanAction _scanMode = ScanAction.Add;
-    public ScanAction ScanMode { get => _scanMode; set => this.RaiseAndSetIfChanged(ref _scanMode, value); }
-
-    // Состояние агрегации 
+    [Reactive] private ProductsModel _selectedProduct;
+    [Reactive] private ObservableCollection<ProductsModel> _productsList = new(); 
+    [Reactive] private AggregationType _selectedAggType = AggregationType.Box;
+    [Reactive] private ScanAction _scanMode = ScanAction.Add;
+     
+    // Состояние агрегации
     public bool IsAggregationActive => _agg.IsAggregationActive;
     public string CurrentPartyName  => _agg.CurrentPartyName ?? "Партия не выбрана";
     public int ScannedCount         => _agg.ScannedCount;
     public string CounterText => $"{_agg.ScannedCount} / {_agg.MaxCodes}";
     public bool CanClose => IsAggregationActive && _agg.ScannedCount == _agg.MaxCodes;
-
-
+    
     public string ScannerStatus => _devices.ActiveScanner is not null ? "Сканер подключен" : "Сканер не подключен — зайдите в «Устройства»";
-
-
+      
     public int MaxCodes
     {
         get => _agg.MaxCodes;
@@ -311,35 +344,41 @@ public class AggregationViewModel : ViewModelBase
     // Дебаунс сканера: одно считывание приходит двумя событиями подряд
     private string? _lastScanCode;
     private DateTime _lastScanTime;
-
+    
     // Команды
-    public ReactiveCommand<Unit, Unit> OpenScannerCommand { get; }
-    public ReactiveCommand<Unit, Unit> OpenCameraCommand { get; }
-    public ReactiveCommand<Unit, Unit> BackToSelectCommand { get; }
-    public ReactiveCommand<Unit, Unit> CreatePartyCommand { get; }
+    public ReactiveCommand<Unit, Unit> OpenScannerCommand      { get; }
+    public ReactiveCommand<Unit, Unit> OpenCameraCommand       { get; }
+    public ReactiveCommand<Unit, Unit> BackToSelectCommand     { get; }
+    public ReactiveCommand<Unit, Unit> CreatePartyCommand      { get; }
     public ReactiveCommand<Unit, Unit> ContinueSelectedCommand { get; }
+
     public ReactiveCommand<Unit, Unit> PauseCommand { get; }
     public ReactiveCommand<Unit, Unit> CloseCommand { get; }
     public ReactiveCommand<Unit, Unit> ExitViewCommand { get; }
     public ReactiveCommand<Unit, Unit> ClearConsoleCommand { get; }
-    public ReactiveCommand<Unit, Unit> SetKiguCommand { get; }
-    public ReactiveCommand<Unit, Unit> SetKinCommand { get; }
-    public ReactiveCommand<Unit, Unit> SetKituCommand { get; }
-    public ReactiveCommand<Unit, Unit> RePrintCommand { get; }
+
+
+    public ReactiveCommand<Unit, Unit> SetKiguCommand { get; }  // Кнопка КИГУ
+    public ReactiveCommand<Unit, Unit> SetKinCommand { get; }   // Кнопка КИН
+    public ReactiveCommand<Unit, Unit> SetKituCommand { get; }  // Кнопка КИТУ
+
+    public ReactiveCommand<Unit, Unit> RePrintCommand { get; }  // Перепечать 
+    
 
     private async Task RePrintBoxCodeAsync()
     {
+
         if (string.IsNullOrEmpty(GeneratedBoxCode)) return;
-        try
-        {
+        try{
             await _devices.Printers.PrintLabelAsync(GeneratedBoxCode, "Короб", DateTime.Now.ToString("dd.MM.yyyy"));
             SetStatus("Код отправлен на перепечатку", true);
-        }
-        catch (Exception ex) { SetStatus($"Ошибка печати: {ex.Message}", false); }
+        } catch (Exception ex) { SetStatus($"Ошибка печати: {ex.Message}", false); }
     }
+
 
     public async Task LoadAsync()
     {
+
         await _agg.LoadAsync();
         Dispatcher.UIThread.Post(async () => await SyncAllAsync());
 
@@ -353,12 +392,11 @@ public class AggregationViewModel : ViewModelBase
 
     private SemaphoreSlim _syncSem = new(1);
     private async Task SyncAllAsync()
-    {
-
+    { 
         await _syncSem.WaitAsync();
 
         try
-        {
+        { 
             await SyncPartiesAsync();
             SyncScanned();
             RefreshDependent();
@@ -370,41 +408,62 @@ public class AggregationViewModel : ViewModelBase
     }
 
 
-    private bool _syncingParties;
+    private bool _isSyncProcess;
+
+
+
+
+
+    private async Task SyncProductsAsync(DataMatrixType dataMatrixType)
+    {
+
+        if (_isSyncProcess) return;
+        _isSyncProcess      = true;
+
+        try{
+            var collection = await _products.GetProductsAsync(dataMatrixType); 
+             
+            Dispatcher.UIThread?.Invoke(async () => { ProductsList = new(collection);
+
+                if(ProductsList.Count > 0) SelectedProduct = ProductsList.First();
+                else{
+                    _log.Error("Ошибка загрузки товаров: в системе нет товаров");
+                    SetTransportType(); 
+                    await _dialogs.ConfirmAsync("Ошибка", "В системе отсутствуют товары \nПроверьте список товаров в БД");
+                }
+            });
+        } finally{ _isSyncProcess = false; }
+    }
+
 
     private async Task SyncPartiesAsync()
     {
-        if (_syncingParties) return;
-        _syncingParties = true;
+
+        if (_isSyncProcess) return;
+        _isSyncProcess = true;
 
         try
-        {
-
+        {   
             // сохраняем Id выделенной партии — по нему восстановим выделение после пересборки
-            var selectedId = SelectedParty?.Party.Id;
-
+            var selectedId = SelectedParty?.Party.Id; 
             var rows = new List<PartyRow>();
             
-            foreach (var p in _agg.Parties)
-            {
+            foreach (var p in _agg.Parties){
                 var aggregations = await _agg.GetClosedAggregationsAsync(p.Id.ToString());
                 rows.Add(new PartyRow(p, aggregations));
-            }
+            } 
 
             Parties.Clear();
             foreach (var r in rows) Parties.Add(r);
-
-            // восстановление выделения: по Id, а если не нашлось — по активной партии сервиса
-            SelectedParty = Parties.FirstOrDefault(r => r.Party.Id == selectedId)
-                            ?? Parties.FirstOrDefault(r => _agg.IsAggregationActive && r.Party.Name == _agg.CurrentPartyName);
+            
+            // восстановление выделения: по Id, а если не нашлось — по активной партии сервиса 
+            SelectedParty = Parties.FirstOrDefault(r => r.Party.Id == selectedId) ??
+                    Parties
+                        .FirstOrDefault(r => _agg.IsAggregationActive && r.Party.Name == _agg.CurrentPartyName); 
 
             this.RaisePropertyChanged(nameof(Parties));
-
         }
-        finally
-        {
-            _syncingParties = false;
-        }
+        finally{ _isSyncProcess = false; }
     }
 
 
@@ -414,6 +473,7 @@ public class AggregationViewModel : ViewModelBase
         foreach (var code in _agg.ScannedCodes) ScannedCodes.Add(code);
         this.RaisePropertyChanged(nameof(ScannedCodes));
     }
+
 
     private void RefreshDependent()
     {
@@ -425,25 +485,26 @@ public class AggregationViewModel : ViewModelBase
         this.RaisePropertyChanged(nameof(IsIdleHint));
     }
 
+
     private async Task CreatePartyAsync()
     {
+
         var name = NewPartyName.Trim();
         if (name.Length == 0) { SetStatus("Введите название партии", false); return; }
         if (IsAggregationActive) { SetStatus("Сначала закройте текущую агрегацию", false); return; }
 
-        var gtin = NewPartyGtin.Trim();
+        var gtin = _newPartyGtinFilter.Trim();
         if (IsGtinRequired && gtin.Length == 0) { SetStatus($"Введите {GtinHint}", false); return; }
 
         ExitView();
         IsWaitingForConfirm = false;
 
         var party = await _agg.CreatePartyAsync(name, CisesType, gtin);
-        NewPartyName = ""; NewPartyGtin = "";
+        NewPartyName = ""; NewPartyGtinFilter = "";
 
         if (party is null) { SetStatus("Не удалось создать партию — смотрите консоль", false); return; }
 
         await SyncPartiesAsync();
-
 
         await _agg.SelectPartyAsync(party);
         Dispatcher.UIThread.Post(async () => await SyncAllAsync());
@@ -452,6 +513,7 @@ public class AggregationViewModel : ViewModelBase
          
         SetStatus($"Партия «{party.Name}» ({CisesType}) создана — сканируйте коды", true);
     }
+
 
     private async Task ContinueSelectedAsync()
     {
@@ -478,6 +540,7 @@ public class AggregationViewModel : ViewModelBase
                 break;
         }
     }
+
 
     private async Task EnterViewModeAsync(Party party)
     {

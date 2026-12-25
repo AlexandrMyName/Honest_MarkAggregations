@@ -4,7 +4,7 @@ using System.Reactive;
 
 namespace IKAMark.Utils.Aggregations.ViewModels;
 
-public abstract class ViewModelBase : ReactiveObject
+public partial class ViewModelBase : ReactiveObject
 {
 
     private INavigationService _navigation;

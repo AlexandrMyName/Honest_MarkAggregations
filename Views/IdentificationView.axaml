@@ -101,18 +101,58 @@
                     <!-- Таблица кодов -->
                     <DataGrid Grid.Row="2" Margin="0,10,0,0"
                               ItemsSource="{Binding SelectedDocument.Codes}"
-                              CanUserResizeColumns="True" CanUserSortColumns="True"
-                              GridLinesVisibility="Horizontal" HeadersVisibility="Column"
-                              Background="White" RowBackground="White"
-                              BorderBrush="#E2E8F0" BorderThickness="1"
-                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="2*"
-                                                FontFamily="Consolas" FontSize="12"/>
-                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="160" FontSize="12"/>
-                            <DataGridTextColumn Header="Родительский код" Binding="{Binding Parent}" Width="2*"
-                                                FontFamily="Consolas" FontSize="12"/>
-                            <DataGridTextColumn Header="ВСД" Binding="{Binding Vsd}" Width="100" FontSize="12"/>
+                              CanUserResizeColumns="True"  
+                              GridLinesVisibility="Horizontal" 
+                              HeadersVisibility="Column"
+                              Background="White"
+                              RowBackground="White"
+                              BorderBrush="#E2E8F0" 
+                              BorderThickness="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Auto">
+                        
+
+                        <DataGrid.Styles>
+                            <Style Selector="ScrollBar">
+                                <Setter Property="IsVisible" Value="True"/>
+                                <Setter Property="AllowAutoHide" Value="False"/>
+                            </Style>
+                        </DataGrid.Styles>
+
+
+
+                        <DataGrid.Columns> 
+                            <DataGridTextColumn Header="Код" 
+                                                Binding="{Binding Code}" 
+                                                Width="Auto"
+                                                FontFamily="Consolas"
+                                                FontSize="12"/>
+
+                            <DataGridTextColumn Header="Статус"
+                                                Binding="{Binding Status}" 
+                                                Width="Auto" 
+                                                FontSize="12"/>
+                             
+                            <DataGridTextColumn Header="Родительский код"
+                                                Binding="{Binding Parent}"  
+                                                FontFamily="Consolas"
+                                                FontSize="12"
+                                                Width="Auto"/>
+
+                            <DataGridTextColumn Header="Дата истечения срока годности"
+                                                Binding="{Binding ExpirationDate}" 
+                                                FontSize="12"
+                                                Width="Auto"/>
+
+                            <DataGridTextColumn Header="Дата ввода в оборот" 
+                                                Binding="{Binding IntroducedDate}" 
+                                                FontSize="12"
+                                                Width="Auto"/>
+                        
+                            <DataGridTextColumn Header="Тип ввода в оборот"
+                                                Binding="{Binding TurnoverType}" 
+                                                FontSize="12"
+                                                Width="Auto"/> 
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -130,10 +170,17 @@
 
                 <!-- Плейсхолдер без выбора -->
                 <StackPanel Grid.Column="2" IsVisible="{Binding !HasSelection}"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
-                    <TextBlock Text="Выберите документ" FontSize="16" FontWeight="SemiBold" Foreground="#64748B"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="6">
+                    <TextBlock Text="Выберите документ" 
+                               FontSize="16" 
+                               FontWeight="SemiBold" 
+                               Foreground="#64748B"
                                HorizontalAlignment="Center"/>
-                    <TextBlock Text="или создайте новый кнопкой «＋ Новый документ»" FontSize="13" Foreground="#94A3B8"
+                    <TextBlock Text="или создайте новый кнопкой «＋ Новый документ»"
+                               FontSize="13" 
+                               Foreground="#94A3B8"
                                HorizontalAlignment="Center"/>
                 </StackPanel>
             </Grid>

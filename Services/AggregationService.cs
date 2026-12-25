@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 
 namespace IKAMark.Utils.Aggregations.Services;
 
-/// <summary>Итог обработки одного скана.</summary>
+/// Итог обработки одного скана 
 public record ScanResult(
     bool Accepted,
     string Message,
@@ -61,9 +61,9 @@ public interface IAggregationService : INotifyPropertyChanged
     /// обращении и дальше всегда возвращает тот же — печать и закрытие
     /// используют один и тот же код 
     Task<(string?, bool)> GetFreeSSCCAndSetToParty(AggregationType type, string partyId); 
-    Task<SSCC?> GetSSCCByCodeAsync(string code);
-
+    Task<SSCC?> GetSSCCByCodeAsync(string code); 
 }
+
 
 public class AggregationService : IAggregationService
 {
@@ -94,15 +94,16 @@ public class AggregationService : IAggregationService
     private HashSet<string> _partyCodes = new();      // коды уже закрытых коробов партии
     private Party? _currentParty;
 
+
     public AggregationService(
         IPartyRepository parties,
         IAggregationRepository aggregations,
         IHonestSignClient honest,
         IDialogService dialogs,
         ISSCCRepository ssccs,
-        ILogService log)
-    {
-        _ssccs = ssccs;
+        ILogService log){
+
+        _ssccs   = ssccs;
         _parties = parties;
         _aggregations = aggregations;
         _honest = honest;
@@ -112,13 +113,10 @@ public class AggregationService : IAggregationService
 
     public bool IsAggregationActive => _currentParty is not null;
     public string? CurrentPartyName => _currentParty?.Name;
-    public int ScannedCount => _codes.Count;
-
-    public int MaxCodes
-    {
+    public int ScannedCount         => _codes.Count;  
+    public int MaxCodes{ 
         get => _settings.MaxCodes;
-        set
-        {
+        set{
             var clamped = Math.Clamp(value, 1, 100_000);
             if (_settings.MaxCodes == clamped) return;
             _settings.MaxCodes = clamped;
@@ -127,8 +125,10 @@ public class AggregationService : IAggregationService
         }
     }
 
+
     public async Task<IReadOnlyList<Aggregation>> GetClosedAggregationsAsync(string partyId)
     {
+
         var aggregations = await _aggregations.GetFilteredAsync(
             partyId: partyId,
             type: AggregationType.Box);

@@ -22,7 +22,7 @@ public static class PartyMarker
     /// <summary>
     /// Пометка партий, созданных этой программой 
     /// </summary>
-    public const string Source = "IKAMark.Tools";
+    public const string Source = "Партия добавлена утилитой IKAMark.Aggregations";
 }
 
 

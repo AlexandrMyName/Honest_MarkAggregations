@@ -11,7 +11,12 @@
 
 		<Platforms>AnyCPU;x86</Platforms> 
 	</PropertyGroup>
-  
+ 
+	<ItemGroup>
+		<PackageReference Include="AutoMapper" Version="15.1.3" />
+		<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0" PrivateAssets="all" />
+	</ItemGroup>
+	 
 	<ItemGroup>
 		<AvaloniaResource Include="Assets\**" />
 	</ItemGroup>
@@ -89,6 +94,11 @@
 	  <AvaloniaResource Update="Assets\intelkaPromo.ico">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 	  </AvaloniaResource>
+	</ItemGroup>
+
+	
+	<ItemGroup>
+	  <Folder Include="Views\Products\" />
 	</ItemGroup>
 </Project>
 

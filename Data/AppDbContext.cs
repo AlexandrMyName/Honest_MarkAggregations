@@ -27,28 +27,34 @@ public sealed class AppDbContext : DbContext
     /// </summary>
     public DbSet<Party> Parties => Set<Party>();
 
+    public DbSet<SSCC> SSCCs => Set<SSCC>();
+     
     /// <summary>
     /// Таблица кодов формата SSCC (Короб, Паллет... КИТУ)
     /// </summary>
-    public DbSet<SSCC> SSCCs => Set<SSCC>();
+    public DbSet<Product> Products => Set<Product>();
+    
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly); 
-        modelBuilder.Entity<Aggregation>(e =>
-        {
+        modelBuilder.Entity<Aggregation>(e => {
             e.HasKey(a => a.Id);
             e.Property(a => a.Id).ValueGeneratedOnAdd();                                        
         });
     }
+
 
     public override int SaveChanges()
     {
         Normalize();
         return base.SaveChanges();
     }
+
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -63,13 +69,12 @@ public sealed class AppDbContext : DbContext
     /// </summary>
     private void Normalize()
     {
-        foreach (var entry in ChangeTracker.Entries<Party>()
-                   .Where(e => e.State is EntityState.Added or EntityState.Modified))
-        {
-            entry.Entity.DateCreate = DateTime.SpecifyKind(
-                entry.Entity.DateCreate, DateTimeKind.Utc);
-            entry.Entity.DateProduction = DateTime.SpecifyKind(
-                entry.Entity.DateProduction, DateTimeKind.Utc);
+
+        foreach (var entry in ChangeTracker
+                    .Entries<Party>()
+                           .Where(e => e.State is EntityState.Added or EntityState.Modified)){
+            entry.Entity.DateCreate = DateTime.SpecifyKind(entry.Entity.DateCreate, DateTimeKind.Utc);
+            entry.Entity.DateProduction = DateTime.SpecifyKind(entry.Entity.DateProduction, DateTimeKind.Utc);
         }
     }
 }

@@ -1,19 +1,17 @@
-﻿ 
-// using IKAMark.Utils.Aggregations.Core.CameraFunctions; 
-using IKAMark.Utils.Aggregations.Data.Repositories; 
-using Microsoft.Extensions.DependencyInjection;
-using IKAMark.Utils.Aggregations.Abstractions;
-using IKAMark.Utils.Aggregations.ViewModels;
-using IKAMark.Utils.Aggregations.Extentions;
-using IKAMark.Utils.Aggregations.Services;
-using Microsoft.Extensions.Configuration;
-using IKAMark.Utils.Aggregations.Models;
+﻿using IKAMark.Utils.Aggregations.Abstractions;
 using IKAMark.Utils.Aggregations.Data;
+using IKAMark.Utils.Aggregations.Data.Repositories; 
+using IKAMark.Utils.Aggregations.Extentions;
+using IKAMark.Utils.Aggregations.Mapping;
+using IKAMark.Utils.Aggregations.Models;
+using IKAMark.Utils.Aggregations.Services;
+using IKAMark.Utils.Aggregations.ViewModels;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using rabbit_lib.Core; 
-using System;
 using Refit;
-using IKAMark.Utils.Aggregations.Views;
+using System;
 
 
 namespace IKAMark.Utils.Aggregations;
@@ -39,6 +37,12 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddServices(this IServiceCollection services)
     {
 
+         
+        services.AddAutoMapper(cfg =>
+        {
+            cfg.AddProfile<ProductsProfiler>();  // Профайл товаров
+        });
+
         // Конфигурация  
         services.AddSingleton<IConfiguration>(_ => new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
@@ -50,8 +54,7 @@ public static class ServiceCollectionExtensions
 
         // БД: фабрики читают строку из провайдера на каждый контекст,
         // поэтому изменения с экрана настроек применяются без перезапуска 
-        services.AddDbContextFactory<AppDbContext>((sp, options) =>
-        {
+        services.AddDbContextFactory<AppDbContext>((sp, options) => {
             var configuration = sp.GetRequiredService<IConfiguration>();
             var connections = sp.GetRequiredService<IConnectionSettingsProvider>();
             options.UseNpgsql(connections.BuildMainDbConnectionString(configuration));
@@ -63,15 +66,15 @@ public static class ServiceCollectionExtensions
         });
 
         // Репозитории 
-        services.AddSingleton<IAggregationRepository, AggregationRepository>();
-        services.AddSingleton<IUserRepository, UserRepository>();
-        services.AddSingleton<IPartyRepository, PartyRepository>();
-        services.AddSingleton<ISSCCRepository,     SsccRepository>();
-        services.AddSingleton<IDocumentRepository, JsonDocumentRepository>();
+        services.AddSingleton<IProductRepository,     ProductRepository>();     // ВРЕМЕННЫЙ!!! Репозиторий товаров ProductRepository 
+        services.AddSingleton<IAggregationRepository, AggregationRepository>(); // ВРЕМЕННЫЙ!!! Репозиторий товаров AggregationRepository 
+        services.AddSingleton<IUserRepository,     UserRepository>();           // ВРЕМЕННЫЙ!!! Репозиторий товаров UserRepository 
+        services.AddSingleton<IPartyRepository,    PartyRepository>();          // ВРЕМЕННЫЙ!!! Репозиторий товаров PartyRepository 
+        services.AddSingleton<ISSCCRepository,     SsccRepository>();           // ВРЕМЕННЫЙ!!! Репозиторий товаров SsccRepository 
+        services.AddSingleton<IDocumentRepository, JsonDocumentRepository>();   // ВРЕМЕННЫЙ!!! Репозиторий товаров Json документов 
 
         // Брокер 
-        services.AddSingleton<RabbitBackService>(sp => {
-
+        services.AddSingleton<RabbitBackService>(sp => { 
             var rabbit = sp.GetRequiredService<IAppConfiguration>().Rabbit;
             return new RabbitBackService(rabbit.Host, rabbit.Port);
         });
@@ -80,12 +83,13 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IDbErrorService, DbErrorService>();
 
         // Инфраструктура UI  
-        services.AddSingleton<ILogService, LogService>();
+        services.AddSingleton<ILogService,    LogService>();
         services.AddSingleton<IDialogService, DialogService>();
 
-        // 6.1 Устройства: сканеры (позже принтеры и камеры)  
+        // Устройства: сканеры (позже принтеры и камеры)  
         // services.AddSingleton<IGroupCameraAggregationService, Camera_GroupAggregationOfDmFunction>(); // TODO рефакторинг. Групповая функция агрегирования из IKAMark
-        
+
+        services.AddSingleton<IProductService, ProductService>();
         services.AddSingleton<IDeviceStore,    DeviceConfigStore>();
         services.AddSingleton<ILabelTemplateService, LabelTemplateService>();
         services.AddSingleton<IPrinterService, PrinterService>();
@@ -103,9 +107,7 @@ public static class ServiceCollectionExtensions
 
         services.AddRefitClient<IHonestSignApi>(new RefitSettings{
             ContentSerializer = new SystemTextJsonContentSerializer(),
-        })
-        .ConfigureHttpClient((sp, c) => {
-
+        }).ConfigureHttpClient((sp, c) => {
             var configuration = sp.GetRequiredService<IConfiguration>();
             var connections   = sp.GetRequiredService<IConnectionSettingsProvider>(); 
             c.BaseAddress     = new Uri(connections.BuildHonestSignBaseUrl(configuration));

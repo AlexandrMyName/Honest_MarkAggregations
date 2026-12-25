@@ -45,8 +45,7 @@ public sealed class AggregationRepository(IDbContextFactory<AppDbContext> factor
             .AsNoTracking()
             .OrderByDescending(a => a.DateTimeCreate)
             .ToListAsync(ct);
-    }
-
+    } 
 
     public async Task<List<Aggregation>> GetFilteredAsync(
         string? partyId = null,
@@ -81,6 +80,7 @@ public sealed class AggregationRepository(IDbContextFactory<AppDbContext> factor
             .FirstOrDefaultAsync(a => a.Id == id, ct);
     }
 
+
     public async Task<Aggregation?> GetMeetingByPartyAsync(string partyId, CancellationToken ct = default)
     {
         await using var db = await factory.CreateDbContextAsync(ct);
@@ -91,6 +91,7 @@ public sealed class AggregationRepository(IDbContextFactory<AppDbContext> factor
             .OrderByDescending(a => a.DateTimeCreate)
             .FirstOrDefaultAsync(ct);
     }
+
 
     public async Task<Aggregation?> FindAggregationByCodeAsync(string code, CancellationToken ct = default)
     {
